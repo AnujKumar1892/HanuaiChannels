@@ -1,0 +1,3278 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>{{ active_channel.name }} — HanuAI Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+/* ===== THEME TOKENS ===== */
+:root {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sidebar-w: 380px;
+  --rpanel-w: 400px;
+  --topbar-h: 60px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --admin-color: #F97316;
+  --mgmt-color: #A855F7;
+}
+
+/* ===== DARK NAVY + TEAL THEME ===== */
+:root, [data-theme="dark"] {
+  --bg-body: #06111F;
+  --bg-surface: #082033;
+  --bg-surface2: #0B263A;
+  --bg-sidebar: #071827;
+  --bg-channels: #092238;
+  --bg-input: #092238;
+  --bg-hover: rgba(0, 229, 255, 0.08);
+  --bg-active: rgba(0, 229, 255, 0.14);
+  --bg-overlay: rgba(2, 11, 22, 0.85);
+  --text-primary: #F8FAFC;
+  --text-secondary: #9FB6C9;
+  --text-muted: #6F879A;
+  --text-inverse: #020B16;
+  --border: rgba(0, 229, 255, 0.18);
+  --border-light: rgba(0, 229, 255, 0.08);
+  --accent: #00E5FF;
+  --accent-hover: #00B8D9;
+  --accent-light: rgba(0, 229, 255, 0.12);
+  --accent-bg: rgba(0, 229, 255, 0.08);
+  --blue-50: rgba(0, 229, 255, 0.06);
+  --blue-100: rgba(0, 229, 255, 0.10);
+  --blue-200: #00B8D9;
+  --blue-500: #00E5FF;
+  --blue-600: #00B8D9;
+  --blue-700: #008C95;
+  --green: #22C55E;
+  --green-bg: rgba(34, 197, 94, 0.12);
+  --red: #EF4444;
+  --red-bg: rgba(239, 68, 68, 0.12);
+  --amber: #F59E0B;
+  --bubble-other: #102A3F;
+  --bubble-self: linear-gradient(135deg, #008C95, #006D8F);
+  --bubble-other-text: #F8FAFC;
+  --bubble-self-text: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.45);
+  --shadow-panel: 0 12px 35px rgba(0, 0, 0, 0.35);
+  --scrollbar: rgba(0, 229, 255, 0.15);
+  --scrollbar-track: transparent;
+  --typing-bg: #082033;
+}
+
+/* ===== LIGHT TEAL THEME ===== */
+[data-theme="light"] {
+  --bg-body: #F4F4F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface2: #F7F7FA;
+  --bg-sidebar: #FFFFFF;
+  --bg-channels: #F0F1F3;
+  --bg-input: #FFFFFF;
+  --bg-hover: rgba(0, 0, 0, 0.05);
+  --bg-active: rgba(0, 0, 0, 0.08);
+  --bg-overlay: rgba(2, 11, 22, 0.45);
+  --text-primary: #111827;
+  --text-secondary: #8A8F98;
+  --text-muted: #B0B8C1;
+  --text-inverse: #FFFFFF;
+  --border: #E5E7EB;
+  --border-light: #F0F1F3;
+  --accent: #4F8BF7;
+  --accent-hover: #3B7DE5;
+  --accent-light: rgba(79, 139, 247, 0.10);
+  --accent-bg: rgba(79, 139, 247, 0.06);
+  --blue-50: rgba(79, 139, 247, 0.05);
+  --blue-100: rgba(79, 139, 247, 0.08);
+  --blue-200: #4F8BF7;
+  --blue-500: #6F9DF6;
+  --blue-600: #4F8BF7;
+  --blue-700: #3B7DE5;
+  --green: #16A34A;
+  --green-bg: rgba(22, 163, 74, 0.10);
+  --red: #DC2626;
+  --red-bg: rgba(220, 38, 38, 0.08);
+  --amber: #D97706;
+  --bubble-other: #FFFFFF;
+  --bubble-self: #6F9DF6;
+  --bubble-other-text: #1F2937;
+  --bubble-self-text: #FFFFFF;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.10);
+  --shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --scrollbar: #CBD5E1;
+  --scrollbar-track: transparent;
+  --typing-bg: #FFFFFF;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  transition: background 0.3s, color 0.3s;
+}
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 10px; }
+
+/* ===== TOP BAR ===== */
+.topbar {
+  height: var(--topbar-h);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.logo {
+  font-size: 20px; font-weight: 800;
+  color: var(--accent);
+  display: flex; align-items: center; gap: 12px;
+  letter-spacing: -0.5px;
+}
+.logo-icon {
+  width: 44px;
+  height: 44px;
+  background: #071827;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 229, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.logo-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #00E5FF 0%, #008C95 100%);
+  opacity: 0.9;
+}
+.logo-text-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+.logo-text-icon .ai {
+  color: #00E5FF;
+}
+.logo span {
+  white-space: nowrap;
+}
+.topbar-sep { flex: 1; min-width: 8px; }
+
+.role-switcher {
+  display: flex;
+  background: var(--bg-channels);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+  box-shadow: var(--shadow-sm);
+}
+.role-btn {
+  padding: 6px 14px; border-radius: 8px;
+  border: none; font-family: var(--font);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  color: var(--text-muted); background: transparent;
+  white-space: nowrap;
+}
+.role-btn:hover { color: var(--text-primary); }
+.role-btn.active-admin { background: var(--admin-color); color: #fff; box-shadow: 0 2px 6px rgba(249,115,22,0.4); }
+.role-btn.active-mgmt { background: var(--mgmt-color); color: #fff; box-shadow: 0 2px 6px rgba(168,85,247,0.4); }
+
+.theme-toggle, .sound-toggle {
+  width: 36px; height: 36px;
+  background: var(--bg-channels);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 17px; transition: all 0.2s;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.theme-toggle:hover, .sound-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.sound-toggle.muted { color: var(--red); opacity: 0.7; }
+.sound-toggle:not(.muted) { color: var(--accent); }
+
+.topbar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 12px 5px 5px;
+  background: var(--bg-channels);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  box-shadow: var(--shadow-sm);
+}
+.av {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.av-a { background: rgba(249,115,22,0.15); color: var(--admin-color); }
+.av-m { background: rgba(139,92,246,0.15); color: var(--mgmt-color); }
+.av-u { background: var(--blue-100); color: var(--blue-600); }
+
+.uname { font-size: 13px; font-weight: 600; }
+.urole { font-size: 10px; color: var(--text-muted); }
+@media (max-width: 600px) { .uname, .urole { display: none; } }
+
+.logout-btn {
+  width: 32px; height: 32px;
+  background: var(--red-bg); color: var(--red);
+  border: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 15px;
+  transition: all 0.2s; flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.logout-btn:hover { transform: scale(1.1); }
+
+/* ===== WORKSPACE LAYOUT ===== */
+.workspace { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  flex-shrink: 0; overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  z-index: 50;
+  box-shadow: var(--shadow-panel);
+}
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed; top: var(--topbar-h); left: 0; bottom: 0;
+    transform: translateX(-100%); width: 340px;
+    z-index: 90; box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .hamburger { display: flex !important; }
+}
+
+.hamburger {
+  display: none;
+  width: 36px; height: 36px;
+  background: var(--bg-channels);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 18px; flex-shrink: 0;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.hamburger:hover { color: var(--accent); border-color: var(--accent); }
+
+.sb-search { padding: 14px 16px 12px; }
+.sb-search-wrap { position: relative; }
+.sb-search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; pointer-events: none; }
+.sb-search input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px 12px 42px;
+  font-size: 15px;
+  color: var(--text-primary);
+  font-family: var(--font);
+  outline: none;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.sb-search input:focus { border-color: var(--accent); background: var(--bg-surface); box-shadow: 0 0 0 3px var(--accent-light); }
+.sb-search input::placeholder { color: var(--text-muted); }
+
+/* ===== SIDEBAR TABS ===== */
+.sb-tabs {
+  display: flex;
+  padding: 0 16px 12px;
+  gap: 4px;
+  align-items: center;
+}
+.sb-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font);
+  white-space: nowrap;
+}
+.sb-tab:hover { background: var(--bg-hover); color: var(--text-secondary); }
+.sb-tab.active { background: var(--accent-light); color: var(--accent); }
+.sb-tab-add {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: var(--radius-md);
+  background: transparent; color: var(--text-muted);
+  cursor: pointer; font-size: 16px; transition: all 0.15s;
+  margin-left: auto; flex-shrink: 0;
+}
+.sb-tab-add:hover { background: var(--accent-light); color: var(--accent); }
+
+/* ===== TAB CONTENT ===== */
+.tab-content { display: block; }
+
+.sec-label {
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 14px 16px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sec-label .add-btn {
+  width: 24px; height: 24px;
+  background: var(--bg-channels);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 14px; transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.sec-label .add-btn:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+
+.ch-list { padding: 0 10px; }
+.no-results { text-align: center; padding: 20px 16px; font-size: 14px; color: var(--text-muted); }
+.sidebar-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.ch-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; cursor: pointer;
+  border-radius: var(--radius-md);
+  margin: 2px 0;
+  font-size: 15px; font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.15s; position: relative;
+}
+.ch-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ch-item.active {
+  background: var(--accent-light); color: var(--accent);
+  font-weight: 600;
+}
+.ch-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+.ch-icon { font-size: 16px; opacity: 0.6; flex-shrink: 0; }
+.ch-avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; font-size: 10px; }
+.ch-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge {
+  font-size: 11px; font-weight: 700;
+  background: var(--accent); color: #fff;
+  border-radius: 20px; padding: 3px 10px;
+  min-width: 24px; text-align: center; flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 229, 255, 0.3);
+}
+.dot-status { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-online { background: var(--green); }
+.dot-idle { background: var(--amber); }
+.dot-offline { background: var(--text-muted); }
+
+.sb-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: var(--bg-overlay);
+  z-index: 80; backdrop-filter: blur(4px);
+}
+.sb-overlay.open { display: block; }
+
+/* ===== MAIN CHAT ===== */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  overflow: hidden; background: var(--bg-body);
+  min-width: 0;
+}
+
+/* ===== CHAT HEADER ===== */
+.chat-header {
+  height: var(--topbar-h);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 20px; gap: 12px; flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.ch-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-subtitle { font-size: 14px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-spacer { flex: 1; min-width: 4px; }
+.hdr-btn {
+  width: 36px; height: 36px;
+  background: var(--bg-channels);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 17px; transition: all 0.15s; position: relative;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+.hdr-btn:hover { color: var(--accent); border-color: var(--accent); }
+.hdr-btn.danger:hover { color: var(--red); border-color: var(--red); }
+.hdr-btn .tooltip {
+  position: absolute; bottom: -32px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px; font-size: 10px; font-weight: 500;
+  color: var(--text-secondary); white-space: nowrap;
+  padding: 5px 10px; pointer-events: none;
+  opacity: 0; transition: opacity 0.15s; z-index: 100; box-shadow: var(--shadow-md);
+}
+.hdr-btn:hover .tooltip { opacity: 1; }
+.members-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-channels);
+  border: 1px solid var(--border); border-radius: 30px;
+  padding: 6px 14px; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 640px) { .members-pill { display: flex; } }
+
+/* ===== HEADER AVATAR ===== */
+.hdr-avatar {
+  width: 42px; height: 42px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.hdr-avatar .av { width: 42px; height: 42px; font-size: 17px; border-radius: 50%; }
+.hdr-avatar-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.hdr-avatar i { font-size: 24px; color: var(--accent); }
+
+/* ===== HEADER 3-DOT MENU ===== */
+.hdr-menu-wrap { position: relative; }
+.hdr-menu-dropdown {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); min-width: 220px;
+  box-shadow: var(--shadow-lg); z-index: 200;
+  padding: 6px; overflow: hidden;
+  animation: menuIn 0.15s ease;
+}
+@keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.hdr-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-md);
+  font-size: 14px; font-weight: 500; color: var(--text-secondary);
+  cursor: pointer; transition: all 0.12s;
+}
+.hdr-menu-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.hdr-menu-item i { font-size: 16px; width: 20px; text-align: center; }
+.hdr-menu-item.danger:hover { color: var(--red); }
+.hdr-menu-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+/* ===== CHANNEL INFO PANEL ===== */
+.ch-info-header {
+  position: relative; text-align: center; padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ch-info-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-hover); border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-muted); font-size: 18px;
+  transition: all 0.15s;
+}
+.ch-info-close:hover { background: var(--bg-surface2); color: var(--text-primary); }
+.ch-info-avatar { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 12px; }
+.ch-info-avatar .av { width: 64px; height: 64px; font-size: 26px; border-radius: 50%; }
+.ch-info-avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.ch-info-name { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.ch-info-desc { font-size: 13px; color: var(--text-muted); }
+.ch-info-sec { padding: 16px 20px 8px; border-top: 1px solid var(--border); }
+.ch-info-sec:first-of-type { border-top: none; }
+.ch-info-actions {
+  padding: 12px 20px 20px; border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ch-info-action {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; background: var(--bg-surface);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 10px 12px; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); cursor: pointer;
+  transition: all 0.15s;
+  text-align: left; font-family: var(--font);
+  box-shadow: var(--shadow-sm);
+}
+.ch-info-action:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.ch-info-action.danger:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+.ch-info-action i { font-size: 16px; }
+
+/* ===== CONTACT INFO ===== */
+.ci-detail {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; font-size: 14px; color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+.ci-detail:last-of-type { border-bottom: none; }
+.ci-detail i { font-size: 16px; width: 20px; text-align: center; color: var(--text-muted); flex-shrink: 0; }
+.ci-action {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-md);
+  font-size: 14px; font-weight: 500; color: var(--text-secondary);
+  cursor: pointer; transition: all 0.12s;
+}
+.ci-action:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ci-action i { font-size: 16px; width: 20px; text-align: center; }
+.ci-action.danger:hover { color: var(--red); }
+
+/* ===== MESSAGES AREA ===== */
+.messages {
+  flex: 1; overflow-y: auto; padding: 20px 20px 12px;
+  display: flex; flex-direction: column; gap: 6px;
+  background: linear-gradient(180deg, var(--bg-body) 0%, var(--bg-surface2) 100%);
+}
+@media (min-width: 768px) { .messages { padding: 24px 28px 16px; } }
+
+.date-sep {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  padding: 18px 0 10px; margin-top: 6px;
+}
+.date-sep::before, .date-sep::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* Message groups (Telegram style: same sender = grouped) */
+.msg-group { margin-bottom: 4px; }
+.msg-group:not(:first-of-type) { margin-top: 14px; }
+
+.msg-row {
+  display: flex; gap: 10px; padding: 2px 0;
+  max-width: 85%; position: relative;
+}
+.msg-row.self { flex-direction: row-reverse; margin-left: auto; }
+.msg-row.self .bubble { background: var(--bubble-self); color: var(--bubble-self-text); border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg); box-shadow: 0 2px 8px rgba(0, 229, 255, 0.25); }
+.msg-row:not(.self) .bubble { background: var(--bubble-other); color: var(--bubble-other-text); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 4px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.msg-row.self .bubble.edited { border-bottom-right-radius: var(--radius-lg); }
+.msg-row:not(.self) .bubble.edited { border-bottom-left-radius: var(--radius-lg); }
+.msg-row.self:first-of-type .bubble { border-top-right-radius: var(--radius-lg); }
+.msg-row:not(.self):first-of-type .bubble { border-top-left-radius: var(--radius-lg); }
+
+.msg-av {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 4px;
+  box-shadow: var(--shadow-sm);
+}
+.msg-row:not(.self) .msg-av { order: 0; }
+.msg-row.self .msg-av { display: none; }
+.msg-row:not(.self):not(:first-of-type) .msg-av { visibility: hidden; }
+
+.msg-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.msg-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.msg-row:not(.self):first-of-type .msg-meta { display: flex; }
+.msg-sender { font-size: 14px; font-weight: 700; }
+.msg-time { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.msg-row.self .msg-time { color: rgba(255,255,255,0.75); }
+.msg-row.self .msg-meta { display: none; }
+
+.bubble {
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 10px 16px;
+  display: inline-block;
+  max-width: 100%; word-break: break-word;
+  overflow-wrap: break-word; position: relative;
+}
+.bubble img { max-width: 100%; border-radius: var(--radius-sm); margin-top: 8px; }
+.bubble .edited-tag { font-size: 10px; opacity: 0.6; font-style: italic; }
+
+.msg-tag {
+  font-size: 9px; font-weight: 700;
+  padding: 2px 8px; border-radius: 6px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.tag-bc { background: var(--blue-100); color: var(--blue-600); }
+.tag-ch { background: rgba(139,92,246,0.12); color: var(--mgmt-color); }
+.tag-dm { background: var(--green-bg); color: var(--green); }
+.tag-grp { background: rgba(217,119,6,0.12); color: var(--amber); }
+
+/* ===== TYPING INDICATOR ===== */
+.typing-bar {
+  padding: 6px 28px 4px;
+  min-height: 26px;
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.2s;
+}
+.typing-dots { display: flex; gap: 3px; align-items: center; }
+.typing-dots span {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: typBounce 1.4s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typBounce { 0%,60%,100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+/* ===== MESSAGE INPUT ===== */
+.msgbox {
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+}
+@media (min-width: 768px) { .msgbox { padding: 14px 28px 18px; } }
+
+.input-wrap {
+  display: flex; align-items: flex-end; gap: 10px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.input-wrap:focus-within { border-color: var(--accent); background: var(--bg-surface); box-shadow: 0 0 0 3px var(--accent-light), var(--shadow-md); }
+
+.msg-ta {
+  flex: 1; background: transparent;
+  border: none; outline: none;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 15px; line-height: 1.5;
+  resize: none; max-height: 100px; min-height: 24px;
+}
+.msg-ta::placeholder { color: var(--text-muted); }
+
+.input-actions { display: flex; gap: 6px; align-items: center; }
+.input-action {
+  width: 36px; height: 36px;
+  background: var(--bg-channels); border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-muted);
+  font-size: 18px; transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.input-action:hover { color: var(--accent); background: var(--accent-light); border-color: var(--accent); }
+.send-action {
+  width: 40px; height: 40px;
+  background: var(--accent); border: none;
+  border-radius: var(--radius-md);
+  color: #fff; font-size: 19px;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 229, 255, 0.3);
+}
+.send-action:hover { background: var(--accent-hover); transform: scale(1.05); }
+
+/* ===== RIGHT PANEL ===== */
+.rpanel {
+  width: 0;
+  background: var(--bg-sidebar);
+  border-left: none;
+  display: flex; flex-direction: column; flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.4,0,0.2,1), transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: var(--shadow-panel);
+}
+.rpanel.open {
+  width: var(--rpanel-w);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+}
+@media (max-width: 900px) {
+  .rpanel {
+    position: fixed; top: var(--topbar-h); right: 0; bottom: 0;
+    transform: translateX(100%); width: 320px;
+    z-index: 90; box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    border-left: 1px solid var(--border);
+  }
+  .rpanel.open { transform: translateX(0); }
+}
+.rp-sec { padding: 18px 16px 12px; }
+.rp-sec + .rp-sec { border-top: 1px solid var(--border); }
+.rp-label {
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 12px;
+}
+.mem-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--radius-md);
+  cursor: pointer; transition: background 0.12s;
+  margin-bottom: 4px;
+}
+.mem-row:hover { background: var(--bg-hover); }
+.mem-info { flex: 1; min-width: 0; }
+.mem-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mem-role-txt { font-size: 11px; color: var(--text-muted); }
+.chkbox {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; cursor: pointer; flex-shrink: 0;
+  transition: all 0.15s; color: transparent;
+  box-shadow: var(--shadow-sm);
+}
+.chkbox.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rp-action {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; background: var(--bg-surface);
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 10px 12px; font-size: 13px; font-weight: 500;
+  color: var(--text-secondary); cursor: pointer;
+  margin-top: 6px; transition: all 0.15s;
+  text-align: left; font-family: var(--font);
+  box-shadow: var(--shadow-sm);
+}
+.rp-action:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.rp-action.danger:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+.rp-action i { font-size: 16px; }
+
+/* ===== RIGHT PANEL ENHANCEMENTS ===== */
+.mem-search {
+  width: 100%; padding: 8px 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--border); background: var(--bg-surface);
+  color: var(--text-primary); font-size: 14px; font-family: var(--font);
+  outline: none; margin-bottom: 10px; transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.mem-search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+.mem-search::placeholder { color: var(--text-muted); }
+
+/* ===== CHANNEL INFO TABS (Media/Links/Docs) ===== */
+.ch-info-tabs {
+  display: flex; border-bottom: 1px solid var(--border);
+}
+.ch-info-tab {
+  flex: 1; padding: 10px 8px; text-align: center;
+  font-size: 13px; font-weight: 600; color: var(--text-muted);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.15s; user-select: none;
+}
+.ch-info-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.ch-info-tab:hover { color: var(--text-secondary); }
+.ch-info-tab-content { display: none; }
+.ch-info-tab-content.active { display: block; }
+
+.media-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 2px; padding: 4px;
+}
+.media-item {
+  aspect-ratio: 1; overflow: hidden; cursor: pointer;
+  position: relative; border-radius: 4px;
+}
+.media-item img { width: 100%; height: 100%; object-fit: cover; }
+.media-item .video-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.35);
+}
+.media-item .video-overlay i { color: #fff; font-size: 24px; }
+
+.link-item {
+  padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.link-item .link-url {
+  font-size: 13px; color: var(--accent); word-break: break-all;
+  flex: 1; text-decoration: none; display: flex; align-items: center; gap: 6px;
+}
+.link-item .link-url:hover { text-decoration: underline; }
+.link-item .link-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; flex-shrink: 0; }
+
+.doc-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+}
+.doc-icon {
+  width: 40px; height: 40px; display: flex;
+  align-items: center; justify-content: center;
+  border-radius: 10px; font-size: 18px;
+  flex-shrink: 0;
+}
+.doc-icon.pdf { background: rgba(255, 82, 82, 0.15); color: #ff5252; }
+.doc-icon.doc,.doc-icon.docx { background: rgba(66, 133, 244, 0.15); color: #4285f4; }
+.doc-icon.xls,.doc-icon.xlsx { background: rgba(52, 168, 83, 0.15); color: #34a853; }
+.doc-icon.ppt,.doc-icon.pptx { background: rgba(255, 152, 0, 0.15); color: #ff9800; }
+.doc-icon.zip,.doc-icon.rar { background: rgba(170, 106, 210, 0.15); color: #aa6ad2; }
+.doc-icon.txt,.doc-icon.code { background: rgba(0, 229, 255, 0.12); color: var(--accent); }
+.doc-icon.default { background: var(--bg-hover); color: var(--text-muted); }
+.doc-info { flex: 1; min-width: 0; }
+.doc-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.doc-dl { font-size: 16px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; padding: 4px; border-radius: 6px; }
+.doc-dl:hover { color: var(--accent); background: var(--bg-hover); }
+
+.empty-state-tab {
+  padding: 40px 20px; text-align: center;
+  color: var(--text-muted); font-size: 13px;
+}
+.ch-info-view-all {
+  display: block; text-align: center; padding: 8px;
+  font-size: 13px; color: var(--accent); cursor: pointer;
+}
+.ch-info-view-all:hover { text-decoration: underline; }
+
+/* ===== PROFILE POPUP (WhatsApp/Teams Style) ===== */
+.profile-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.5); display: none;
+  align-items: center; justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(4px);
+}
+.profile-overlay.open { display: flex; }
+.profile-card {
+  background: var(--bg-surface); border-radius: var(--radius-xl);
+  width: 360px; max-width: 100%;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+  overflow: visible; position: relative;
+  animation: msgFadeIn 0.2s ease;
+  border: 1px solid var(--border);
+}
+.prof-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px; display: flex;
+  align-items: center; justify-content: center;
+  border-radius: 50%; background: rgba(0, 0, 0, 0.4);
+  color: rgba(255,255,255,0.9); cursor: pointer;
+  border: none; font-size: 18px; z-index: 2;
+  transition: background 0.15s;
+}
+.prof-close:hover { background: rgba(0, 0, 0, 0.55); }
+.profile-avatar-wrap {
+  display: flex; justify-content: center;
+  padding-top: 32px;
+}
+.profile-avatar {
+  width: 84px; height: 84px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 700; color: #fff;
+  border: 4px solid var(--bg-surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.profile-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.profile-body { padding: 10px 28px 24px; text-align: center; }
+.profile-name { font-size: 19px; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+.profile-role { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.profile-role span {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 3px 12px; border-radius: 12px; text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.profile-role .badge-admin { background: rgba(249,115,22,0.15); color: var(--admin-color); }
+.profile-role .badge-management { background: rgba(139,92,246,0.15); color: var(--mgmt-color); }
+.profile-role .badge-employee { background: rgba(0, 229, 255, 0.12); color: var(--accent); }
+.profile-divider {
+  height: 1px; background: var(--border); margin: 14px 0;
+}
+.profile-detail-list { text-align: left; }
+.profile-detail {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 0; font-size: 13px; color: var(--text-secondary);
+}
+.profile-detail i {
+  font-size: 16px; color: var(--text-muted);
+  width: 22px; text-align: center; flex-shrink: 0;
+}
+.profile-detail span { flex: 1; min-width: 0; word-break: break-word; }
+.profile-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.profile-dot.online { background: var(--green); }
+.profile-dot.offline { background: var(--text-muted); }
+.profile-actions {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 16px;
+}
+.profile-action-btn {
+  width: 100%; padding: 11px; border-radius: var(--radius-md);
+  border: none; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: var(--font);
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.profile-action-btn.primary {
+  background: var(--accent); color: #fff;
+}
+.profile-action-btn.primary:hover { background: var(--accent-hover); }
+.profile-action-btn.secondary {
+  background: var(--bg-channels); color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.profile-action-btn.secondary:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* ===== TOASTS ===== */
+.toast-container {
+  position: fixed; top: 66px; right: 16px;
+  z-index: 9999; display: flex; flex-direction: column;
+  gap: 8px; pointer-events: none; max-width: 380px;
+}
+.toast {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 12px 18px;
+  font-size: 14px; font-weight: 500;
+  color: var(--text-primary); display: flex;
+  align-items: center; gap: 10px;
+  animation: toastIn 0.25s ease, toastOut 0.3s ease 2.3s forwards;
+  box-shadow: var(--shadow-lg); pointer-events: auto;
+}
+.toast i { color: var(--accent); font-size: 18px; }
+.toast.success i { color: var(--green); }
+.toast.warn i { color: var(--amber); }
+@keyframes toastIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateX(24px); } }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg-overlay);
+  z-index: 1000; display: flex;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+  display: none; padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px; width: 100%; max-width: 440px;
+  animation: modalIn 0.2s ease;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: none; } }
+.modal-title { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+.modal-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 18px; }
+.modal label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--text-secondary); margin-bottom: 6px;
+  margin-top: 16px;
+}
+.modal label:first-of-type { margin-top: 0; }
+.modal input, .modal select, .modal textarea {
+  width: 100%; background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); padding: 11px 14px;
+  font-size: 14px; color: var(--text-primary);
+  font-family: var(--font); outline: none;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--accent); background: var(--bg-surface); box-shadow: 0 0 0 3px var(--accent-light); }
+.modal select option { background: var(--bg-surface); }
+.modal textarea { resize: vertical; min-height: 70px; }
+.modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+.modal-btn {
+  flex: 1; padding: 11px; border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  font-family: var(--font); font-size: 14px;
+  font-weight: 600; cursor: pointer;
+  transition: all 0.15s;
+  box-shadow: var(--shadow-sm);
+}
+.modal-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.modal-btn.primary:hover { background: var(--accent-hover); }
+.modal-btn.cancel { background: transparent; color: var(--text-secondary); }
+.modal-btn.cancel:hover { background: var(--bg-hover); }
+.modal-btn.danger { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+.modal-btn.danger:hover { background: var(--red); color: #fff; }
+
+.user-check-list { max-height: 260px; overflow-y: auto; margin: 8px 0; }
+.user-check-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--radius-md);
+  cursor: pointer; transition: background 0.12s;
+}
+.user-check-item:hover { background: var(--bg-hover); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  flex: 1; display: flex; align-items: center;
+  justify-content: center; flex-direction: column;
+  gap: 18px; color: var(--text-muted);
+  padding: 40px; text-align: center;
+}
+.empty-state i { font-size: 60px; opacity: 0.3; }
+.empty-state h3 { font-size: 18px; font-weight: 700; color: var(--text-secondary); }
+.empty-state p { font-size: 14px; }
+
+/* ===== ROLE VISIBILITY ===== */
+.admin-only { display: none !important; }
+.mgmt-only { display: none !important; }
+body.role-admin .admin-only { display: flex !important; }
+body.role-admin .admin-only-inline { display: inline-flex !important; }
+body.role-management .mgmt-only { display: flex !important; }
+body.role-management .mgmt-only-inline { display: inline-flex !important; }
+
+/* ===== ANIMATION FOR MESSAGES ===== */
+@keyframes msgFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-row { animation: msgFadeIn 0.2s ease; }
+
+/* ===== FILE MESSAGES ===== */
+.bubble .file-attach {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(0, 0, 0, 0.2); border-radius: var(--radius-md);
+  padding: 10px 14px; margin-top: 8px; cursor: pointer;
+  transition: background 0.15s;
+}
+.bubble .file-attach:hover { background: rgba(0, 0, 0, 0.3); }
+.bubble .file-attach i { font-size: 22px; color: var(--accent); }
+.bubble .file-attach .file-info { flex: 1; min-width: 0; }
+.bubble .file-attach .file-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble .file-attach .file-size { font-size: 10px; color: var(--text-muted); }
+.bubble .file-attach .file-dl { font-size: 18px; color: var(--accent); }
+.bubble .img-preview { max-width: 260px; border-radius: var(--radius-md); margin-top: 8px; cursor: pointer; display: block; }
+.bubble-self .file-attach { background: rgba(255, 255, 255, 0.08); }
+.bubble-self .file-attach:hover { background: rgba(255, 255, 255, 0.12); }
+.bubble-self .file-attach .file-name { color: #fff; }
+.bubble-self .file-attach .file-size { color: rgba(255,255,255,0.7); }
+
+/* ===== EMOJI PICKER ===== */
+.emoji-picker {
+  position: absolute; bottom: 100%; left: 0;
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg); display: none; z-index: 200;
+  width: 360px; max-height: 420px; overflow: hidden;
+  padding: 0;
+}
+.emoji-picker.open { display: flex; flex-direction: column; }
+.emoji-categories {
+  display: flex; gap: 0; padding: 8px 8px 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow-x: auto;
+  position: sticky; top: 0; background: var(--bg-surface);
+  z-index: 1;
+}
+.emoji-cat-btn {
+  flex: 0 0 auto; width: 38px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; cursor: pointer; border-radius: 8px 8px 0 0;
+  border: none; background: transparent; transition: background 0.1s;
+  position: relative;
+}
+.emoji-cat-btn:hover { background: var(--bg-hover); }
+.emoji-cat-btn.active::after {
+  content: ''; position: absolute; bottom: 0; left: 6px; right: 6px;
+  height: 2px; background: var(--accent); border-radius: 1px;
+}
+.emoji-scroll {
+  overflow-y: auto; overflow-x: hidden;
+  flex: 1; padding: 6px 8px;
+  min-height: 0;
+}
+.emoji-cat-content { display: none; }
+.emoji-cat-content.active { display: grid; }
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px; padding: 4px 0;
+}
+.emoji-btn {
+  width: 34px; height: 34px; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 20px; cursor: pointer; border-radius: 8px;
+  border: none; background: transparent; transition: background 0.1s;
+}
+.emoji-btn:hover { background: var(--bg-hover); }
+
+/* ===== NOTIFICATION PANEL ===== */
+.notif-item {
+  padding: 14px 18px; border-bottom: 1px solid var(--border-light);
+  cursor: pointer; transition: background 0.12s;
+}
+.notif-item:hover { background: var(--bg-hover); }
+.notif-item.unread { background: var(--accent-bg); }
+.notif-item .notif-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.notif-item .notif-body { font-size: 13px; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.notif-item .notif-meta { font-size: 10px; color: var(--text-muted); margin-top: 5px; display: flex; gap: 8px; }
+.notif-empty { padding: 40px 18px; text-align: center; color: var(--text-muted); font-size: 13px; }
+.notif-loading { padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+/* ===== GROUPS IN SIDEBAR ===== */
+.grp-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; cursor: pointer;
+  border-radius: var(--radius-md);
+  margin: 2px 0;
+  font-size: 15px; font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.grp-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.grp-icon { font-size: 16px; opacity: 0.7; flex-shrink: 0; color: var(--amber); }
+.grp-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.grp-del {
+  width: 22px; height: 22px; display: none; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--red); cursor: pointer; border-radius: 6px;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.grp-item:hover .grp-del { display: flex; }
+.grp-del:hover { background: var(--red-bg); }
+
+/* ===== MANAGEMENT MODAL TABS ===== */
+.mgmt-tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+.mgmt-tab {
+  padding: 7px 14px; font-size: 11px; font-weight: 600; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--bg-channels); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.mgmt-tab:hover { border-color: var(--accent); color: var(--accent); }
+.mgmt-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(0, 229, 255, 0.3); }
+.mgmt-tab i { margin-right: 4px; font-size: 13px; }
+.mgmt-tab-content { display: none; }
+.mgmt-tab-content.active { display: block; }
+</style>
+</head>
+<body class="role-{{ request.user.role }}">
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBox">
+    <div class="modal-title" id="modalTitle">Modal</div>
+    <div class="modal-sub" id="modalSub">Subtitle</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn primary" id="modalConfirm" onclick="confirmModal()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- MANAGEMENT MODAL -->
+<div class="modal-overlay" id="mgmtModal" onclick="if(event.target===this)closeMgmtModal()">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">Management Console</div>
+    <div class="modal-sub">Send messages to channels, users and groups.</div>
+    <div class="mgmt-tabs" id="mgmtTabs">
+      <div class="mgmt-tab active" data-tab="singleUser" onclick="switchMgmtTab('singleUser')"><i class="ti ti-user"></i>Single User</div>
+      <div class="mgmt-tab" data-tab="multiUser" onclick="switchMgmtTab('multiUser')"><i class="ti ti-users"></i>Multiple Users</div>
+      <div class="mgmt-tab" data-tab="anyChannel" onclick="switchMgmtTab('anyChannel')"><i class="ti ti-hash"></i>Any Channel</div>
+      <div class="mgmt-tab" data-tab="multiChannel" onclick="switchMgmtTab('multiChannel')"><i class="ti ti-speakerphone"></i>Multi Broadcast</div>
+    </div>
+    <div class="mgmt-tab-content active" id="tab-singleUser">
+      <label>Select user</label>
+      <div class="user-check-list" id="mgmtSingleUserList"></div>
+      <label style="margin-top:10px">Message</label>
+      <textarea id="mgmtSingleMsg" rows="3" placeholder="Type your message..."></textarea>
+      <button class="modal-btn primary" style="margin-top:12px;width:100%" onclick="sendSingleUser()"><i class="ti ti-send"></i> Send Message</button>
+    </div>
+    <div class="mgmt-tab-content" id="tab-multiUser">
+      <label>Select users</label>
+      <div class="user-check-list" id="mgmtMultiUserList"></div>
+      <label style="margin-top:10px">Message</label>
+      <textarea id="mgmtMultiMsg" rows="3" placeholder="Type your message..."></textarea>
+      <button class="modal-btn primary" style="margin-top:12px;width:100%" onclick="sendMultiUser()"><i class="ti ti-send"></i> Send to Selected Users</button>
+    </div>
+    <div class="mgmt-tab-content" id="tab-anyChannel">
+      <label>Select channel</label>
+      <select id="mgmtChannelSelect"></select>
+      <label style="margin-top:10px">Message</label>
+      <textarea id="mgmtChannelMsg" rows="3" placeholder="Type your message..."></textarea>
+      <button class="modal-btn primary" style="margin-top:12px;width:100%" onclick="sendToChannel()"><i class="ti ti-send"></i> Send to Channel</button>
+    </div>
+    <div class="mgmt-tab-content" id="tab-multiChannel">
+      <label>Select channels</label>
+      <div class="user-check-list" id="mgmtMultiChList"></div>
+      <label style="margin-top:10px">Message</label>
+      <textarea id="mgmtMultiChMsg" rows="3" placeholder="Type broadcast message..."></textarea>
+      <button class="modal-btn primary" style="margin-top:12px;width:100%" onclick="sendMultiChannel()"><i class="ti ti-speakerphone"></i> Broadcast to Selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sb-overlay" id="sbOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+  <button class="hamburger" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+  <div class="logo">
+    <div class="logo-icon">
+      <span class="logo-text-icon">Hanu<span class="ai">Ai</span></span>
+    </div>
+    <span>HanuAI Connect</span>
+  </div>
+  <div class="topbar-sep"></div>
+  <div class="role-switcher">
+    <button class="role-btn active-admin" id="btnAdmin" onclick="setRole('admin')">
+      <i class="ti ti-shield"></i> Admin
+    </button>
+    <button class="role-btn" id="btnMgmt" onclick="setRole('management')">
+      <i class="ti ti-user-cog"></i> Mgmt
+    </button>
+  </div>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+    <i class="ti ti-sun" id="themeIcon"></i>
+  </button>
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Toggle sound">
+    <i class="ti ti-volume"></i>
+  </button>
+  <div class="topbar-user">
+    <div class="av av-a" id="topAvatar">{{ request.user.username|first|upper }}</div>
+    <div>
+      <div class="uname" id="topName">{{ request.user.username }}</div>
+      <div class="urole" id="topRole">{{ request.user.get_role_display }}</div>
+    </div>
+    <a href="{% url 'logout' %}" class="logout-btn" title="Logout"><i class="ti ti-logout"></i></a>
+  </div>
+</div>
+
+<!-- ===== WORKSPACE ===== -->
+<div class="workspace">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-search">
+      <div class="sb-search-wrap">
+        <i class="ti ti-search"></i>
+        <input type="text" id="sidebarSearch" placeholder="Search channels..." oninput="filterSidebar(this.value)" />
+      </div>
+    </div>
+
+    <div class="sb-tabs">
+      <button class="sb-tab active" id="tabAll" onclick="switchTab('all')">All</button>
+      <button class="sb-tab" id="tabChannels" onclick="switchTab('channels')">Channels</button>
+      <button class="sb-tab" id="tabDm" onclick="switchTab('dm')">Direct Messages</button>
+      <div class="sb-tab-add admin-only" onclick="openModal('newChannel')" title="Create channel">
+        <i class="ti ti-plus"></i>
+      </div>
+    </div>
+
+    <div class="sidebar-scroll" id="sidebarScroll">
+      <div id="sidebarList"></div>
+      <div class="no-results" id="noResults" style="display:none">No results found</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <div id="hdrAvatar" class="hdr-avatar" onclick="onHdrAvatarClick()" style="cursor:pointer"></div>
+      <div style="min-width:0">
+        <div class="ch-title" id="chatTitle">{{ active_channel.name }}</div>
+        <div class="ch-subtitle" id="chatSub">{{ member_subtitle }}</div>
+        <input type="hidden" id="chatDesc" value="{{ active_channel.description|default:'' }}" />
+      </div>
+      <div class="hdr-spacer"></div>
+
+      <span id="memberCountWrap" style="font-size:13px;color:var(--text-muted);white-space:nowrap;flex-shrink:0">
+        <span id="memberCount" style="font-weight:600;color:var(--text-secondary)">{{ channel_members.count }}</span> members
+      </span>
+
+      <div class="hdr-menu-wrap">
+        <div class="hdr-btn" onclick="toggleHeaderMenu()" title="More options">
+          <i class="ti ti-dots-vertical"></i>
+        </div>
+        <div class="hdr-menu-dropdown" id="hdrMenu" style="display:none">
+          <div class="hdr-menu-item" onclick="openChannelInfo()"><i class="ti ti-info-circle"></i> Channel Info</div>
+          <div class="hdr-menu-divider admin-only"></div>
+          <div class="hdr-menu-item admin-only" onclick="openChannelInfo();setTimeout(toggleRemoveMode,100)"><i class="ti ti-user-minus"></i> Remove Members</div>
+          <div class="hdr-menu-item admin-only" onclick="openModal('addUser')"><i class="ti ti-user-plus"></i> Add Member</div>
+          <div class="hdr-menu-item admin-only" onclick="openModal('editChannel')"><i class="ti ti-pencil"></i> Edit Channel</div>
+          <div class="hdr-menu-divider admin-only"></div>
+          <div class="hdr-menu-item admin-only" onclick="openModal('broadcast')"><i class="ti ti-speakerphone"></i> Broadcast</div>
+          <div class="hdr-menu-divider admin-only"></div>
+          <div class="hdr-menu-item admin-only danger" onclick="openModal('delChannel')"><i class="ti ti-trash"></i> Delete Channel</div>
+        </div>
+      </div>
+
+      <div class="hdr-btn" onclick="toggleNotifPanel()" title="Notifications" id="notifBell" style="position:relative">
+        <i class="ti ti-bell"></i>
+        <span class="notif-badge" id="notifBadge" style="display:none;position:absolute;top:-2px;right:-2px;width:14px;height:14px;background:var(--red);border-radius:50%;font-size:8px;color:#fff;align-items:center;justify-content:center;font-weight:700;"></span>
+        <div class="tooltip">Notifications</div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="messages">
+      {% for msg in messages %}
+        <div class="msg-row {% if msg.sender == request.user %}self{% endif %}" data-message-id="{{ msg.id }}" data-sender-id="{{ msg.sender.id }}">
+          <div class="av {% if msg.sender.role == 'admin' %}av-a{% elif msg.sender.role == 'management' %}av-m{% else %}av-u{% endif %} msg-av">{{ msg.sender.username|first|upper }}</div>
+          <div class="msg-body">
+            <div class="msg-meta">
+              <span class="msg-sender" style="color:{% if msg.sender.role == 'admin' %}var(--admin-color){% elif msg.sender.role == 'management' %}var(--mgmt-color){% else %}var(--blue-600){% endif %}">{{ msg.sender.username }}</span>
+              <span class="msg-time">{{ msg.created_at|date:'h:i A' }}</span>
+            </div>
+            <div class="bubble {% if msg.sender == request.user %}self{% endif %}">
+              {% if msg.message %}{{ msg.message }}{% endif %}
+              {% if msg.image %}
+                <img class="img-preview" src="{{ msg.image.url }}" onclick="window.open('{{ msg.image.url }}')" />
+              {% elif msg.file %}
+                <div class="file-attach" onclick="window.open('{{ msg.file.url }}')">
+                  <i class="ti ti-file"></i>
+                  <div class="file-info"><div class="file-name">{{ msg.file.name|truncatechars:30 }}</div><div class="file-size">Click to download</div></div>
+                  <i class="ti ti-download file-dl"></i>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state">
+          <i class="ti ti-message-2-off"></i>
+          <h3>No messages yet</h3>
+          <p>Be the first to start a conversation in #{{ active_channel.name }}</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Typing Bar -->
+    <div class="typing-bar" id="typingBar"></div>
+
+    <!-- Message Input -->
+    <div class="msgbox">
+      <div class="input-wrap">
+        <div style="position:relative;flex-shrink:0">
+          <button class="input-action" onclick="toggleEmojiPicker()" title="Emoji" style="margin-top:0">
+            <i class="ti ti-mood-smile"></i>
+          </button>
+          <div class="emoji-picker" id="emojiPicker"></div>
+        </div>
+        <textarea class="msg-ta" id="msgInput" rows="1" placeholder="Message #{{ active_channel.name }}..." oninput="onType(this)"></textarea>
+        <div class="input-actions">
+          <button class="input-action" onclick="document.getElementById('fileInput').click()" title="Attach file">
+            <i class="ti ti-paperclip"></i>
+          </button>
+          <input type="file" id="fileInput" style="display:none" onchange="handleFile(this)" />
+          <button class="send-action" onclick="toggleSendMenu()" title="Send">
+            <i class="ti ti-send"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Send Menu (dropdown from send button) -->
+    <div class="send-menu" id="sendMenu" style="display:none;">
+      <div class="send-menu-inner" style="position:fixed;bottom:100px;right:24px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-md);min-width:200px;box-shadow:var(--shadow-lg);z-index:200;overflow:hidden;">
+        <div style="padding:10px 14px 4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted)">Send to...</div>
+        <div class="send-option" onclick="doSend('channel')" style="padding:10px 14px;font-size:13px;cursor:pointer;color:var(--text-secondary);display:flex;align-items:center;gap:10px;transition:background 0.12s;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+          <i class="ti ti-send" style="color:var(--accent);font-size:16px;width:20px"></i> Send to Channel
+        </div>
+        <div class="send-option" onclick="doSend('broadcast')" style="padding:10px 14px;font-size:13px;cursor:pointer;color:var(--text-secondary);display:flex;align-items:center;gap:10px;transition:background 0.12s;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+          <i class="ti ti-speakerphone" style="color:var(--accent);font-size:16px;width:20px"></i> Broadcast
+        </div>
+        <div class="send-option" onclick="openModal('multiUser')" style="padding:10px 14px;font-size:13px;cursor:pointer;color:var(--text-secondary);display:flex;align-items:center;gap:10px;transition:background 0.12s;" onmouseover="this.style.background='var(--bg-hover)'" onmouseout="this.style.background='transparent'">
+          <i class="ti ti-users" style="color:var(--accent);font-size:16px;width:20px"></i> Multi-user
+        </div>
+  </div>
+</div>
+</div>
+
+  <!-- RIGHT PANEL (Channel Info) -->
+  <aside class="rpanel" id="rpanel">
+    <div id="rpanelContent"></div>
+  </aside>
+</div>
+
+<!-- PROFILE POPUP -->
+<div class="profile-overlay" id="profileOverlay" onclick="if(event.target===this)closeProfile()">
+  <div class="profile-card">
+    <button class="prof-close" onclick="closeProfile()"><i class="ti ti-x"></i></button>
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar" id="profAvatar">A</div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-name" id="profName">Name</div>
+      <div class="profile-role" id="profRole"><span>Role</span></div>
+      <div class="profile-divider"></div>
+      <div class="profile-detail-list">
+        <div class="profile-detail"><i class="ti ti-mail"></i><span id="profEmail">—</span></div>
+        <div class="profile-detail"><i class="ti ti-building"></i><span id="profDept">—</span></div>
+        <div class="profile-detail"><i class="ti ti-message-2"></i><span id="profAbout">—</span></div>
+        <div class="profile-detail"><i class="ti ti-clock"></i><span id="profStatus"><span class="profile-dot offline"></span> Offline</span></div>
+      </div>
+      <div class="profile-actions" id="profActions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   DJANGO DATA
+   ═══════════════════════════════════════ */
+const USER_DATA = {
+  id: {{ request.user.id }},
+  username: '{{ request.user.username|escapejs }}',
+  role: '{{ request.user.role }}',
+  initial: '{{ request.user.username|first|upper }}'
+};
+const ALL_USERS = {{ all_users_json|safe }};
+const CHANNELS = {{ channels_json|safe }};
+const CURRENT_SLUG = '{{ active_channel.slug|escapejs }}';
+const UNREAD_MAP = {{ unread_map_json|safe }};
+const MEDIA_URL = '{{ MEDIA_URL }}';
+var _urlParams = new URLSearchParams(window.location.search);
+var SESSION_TAG = _urlParams.get('_st') || '';
+function getCsrfToken() {
+  var name = SESSION_TAG ? 'csrftoken_' + SESSION_TAG : 'csrftoken';
+  if (document.cookie && document.cookie !== '') {
+    for (var c of document.cookie.split(';')) {
+      c = c.trim();
+      if (c.startsWith(name + '=')) return decodeURIComponent(c.substring(name.length + 1));
+    }
+  }
+  return '';
+}
+const CSRF_TOKEN = getCsrfToken();
+
+function urlWithTag(url) {
+  return SESSION_TAG ? url + (url.indexOf('?') === -1 ? '?' : '&') + '_st=' + encodeURIComponent(SESSION_TAG) : url;
+}
+
+// Patch fetch to include session tag on all AJAX requests
+if (SESSION_TAG) {
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    opts.headers['X-Session-Tag'] = SESSION_TAG;
+    return origFetch.call(window, url, opts);
+  };
+}
+
+/* ═══════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════ */
+var currentRole = USER_DATA.role;
+var sendMenuOpen = false;
+var typingTimer = null;
+var modalAction = '';
+var chatSocket = null;
+var notifSocket = null;
+var soundEnabled = localStorage.getItem('tc_sound') !== 'off';
+var darkMode = localStorage.getItem('tc_theme') === 'dark';
+var selectedUsers = [];
+var typingUsers = {};
+var onlineUserIds = new Set();
+var emojiPickerOpen = false;
+var _activeRpanel = null;
+var pendingFile = null;
+var receivedMessageIds = new Set();
+var _notifData = [];
+var _notifTab = 'all';
+var _notifShowAll = false;
+
+/* ═══════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function() {
+  applyTheme();
+  renderChannels();
+  renderDmList();
+  if (CURRENT_SLUG.startsWith('dm-')) { switchTab('dm'); } else if (CURRENT_SLUG) { switchTab('channels'); }
+  renderChatHeader();
+  updateBadges(UNREAD_MAP);
+  initEmojiPicker();
+  connectWebSocket();
+  connectNotificationSocket();
+  updateSoundIcon();
+  updateRoleUI();
+  updateMenuForDm();
+
+  // Pre-populate received message IDs from server-rendered messages
+  document.querySelectorAll('[data-message-id]').forEach(function(el) {
+    if (el.dataset.messageId) receivedMessageIds.add(parseInt(el.dataset.messageId));
+  });
+  scrollToBottom();
+
+  // Close send menu on outside click
+  document.addEventListener('click', function(e) {
+    if (sendMenuOpen && !e.target.closest('#sendMenu') && !e.target.closest('.send-action')) {
+      closeSendMenu();
+    }
+    if (emojiPickerOpen && !e.target.closest('#emojiPicker') && !e.target.closest('.input-action[title="Emoji"]')) {
+      closeEmojiPicker();
+    }
+  });
+
+  // Enter to send
+  document.getElementById('msgInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      doSend('channel');
+    }
+  });
+
+  // Close panels on channel switch for mobile
+  document.querySelectorAll('.ch-item').forEach(function(el) {
+    el.addEventListener('click', function() {
+      if (window.innerWidth <= 768) toggleSidebar();
+      if (window.innerWidth <= 900) closeRpanel();
+    });
+  });
+
+  // Initialize audio context on first user interaction (browser requirement)
+  document.addEventListener('click', initAudio, { once: true });
+  document.addEventListener('keydown', initAudio, { once: true });
+  document.addEventListener('touchstart', initAudio, { once: true });
+});
+
+/* ═══════════════════════════════════════
+   THEME
+   ═══════════════════════════════════════ */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  document.getElementById('themeIcon').className = darkMode ? 'ti ti-moon' : 'ti ti-sun';
+  localStorage.setItem('tc_theme', darkMode ? 'dark' : 'light');
+}
+function toggleTheme() {
+  darkMode = !darkMode;
+  applyTheme();
+  showToast(darkMode ? 'Dark mode' : 'Light mode', darkMode ? 'ti ti-moon' : 'ti ti-sun');
+}
+
+/* ═══════════════════════════════════════
+   ROLE
+   ═══════════════════════════════════════ */
+function setRole(role) {
+  currentRole = role;
+  document.body.className = 'role-' + role;
+  document.getElementById('btnAdmin').className = 'role-btn' + (role === 'admin' ? ' active-admin' : '');
+  document.getElementById('btnMgmt').className = 'role-btn' + (role === 'management' ? ' active-mgmt' : '');
+  var av = document.getElementById('topAvatar');
+  av.className = 'av ' + (role === 'admin' ? 'av-a' : 'av-m');
+  document.getElementById('topRole').textContent = role === 'admin' ? 'Administrator' : 'Manager';
+  updateRoleUI();
+  showToast('Switched to ' + (role === 'admin' ? 'Admin' : 'Management'), role === 'admin' ? 'ti-shield' : 'ti-user-cog');
+}
+
+function updateRoleUI() {
+  var isAdmin = currentRole === 'admin';
+  if (isAdmin) {
+    document.body.className = 'role-admin';
+  } else {
+    document.body.className = 'role-management';
+  }
+}
+
+/* ═══════════════════════════════════════
+   SIDEBAR / RPANEL
+   ═══════════════════════════════════════ */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbOverlay').classList.toggle('open');
+}
+function closeRpanel() {
+  document.getElementById('rpanel').classList.remove('open');
+  _activeRpanel = null;
+  document.getElementById('hdrMenu').style.display = 'none';
+}
+function closeSendMenu() { sendMenuOpen = false; document.getElementById('sendMenu').style.display = 'none'; }
+
+/* ═══════════════════════════════════════
+   HEADER 3-DOT MENU
+   ═══════════════════════════════════════ */
+function updateMenuForDm() {
+  var isDm = CURRENT_SLUG && CURRENT_SLUG.startsWith('dm-');
+  document.querySelectorAll('#hdrMenu .admin-only').forEach(function(el) {
+    if (isDm) {
+      el.style.setProperty('display', 'none', 'important');
+    } else {
+      el.style.display = '';
+    }
+  });
+  var firstItem = document.querySelector('#hdrMenu .hdr-menu-item:first-child');
+  if (firstItem) {
+    if (isDm) {
+      firstItem.innerHTML = '<i class="ti ti-user-circle"></i> Contact Info';
+      firstItem.onclick = function() { openContactInfoFromDm(); };
+    } else {
+      firstItem.innerHTML = '<i class="ti ti-info-circle"></i> Channel Info';
+      firstItem.onclick = function() { openChannelInfo(); };
+    }
+  }
+}
+function toggleHeaderMenu() {
+  var menu = document.getElementById('hdrMenu');
+  updateMenuForDm();
+  menu.style.display = menu.style.display === 'none' ? '' : 'none';
+}
+document.addEventListener('click', function(e) {
+  var menu = document.getElementById('hdrMenu');
+  if (menu && menu.style.display !== 'none' && !e.target.closest('.hdr-menu-wrap')) {
+    menu.style.display = 'none';
+  }
+});
+
+/* ═══════════════════════════════════════
+   CHANNEL INFO PANEL
+   ═══════════════════════════════════════ */
+function openChannelInfo() {
+  if (_activeRpanel === 'channel-info') { closeRpanel(); return; }
+  _activeRpanel = 'channel-info';
+  var rpanel = document.getElementById('rpanel');
+  var slug = CURRENT_SLUG;
+  var ch = CHANNELS.find(function(c) { return c.slug === slug; });
+  if (!ch) return;
+  var name = ch.name;
+  var desc = document.getElementById('chatDesc').value || 'No description';
+  var memberCount = ch.member_count || parseInt((document.getElementById('memberCount') || {}).textContent) || 0;
+  var roleClass = slug === 'admin' ? 'av-a' : (slug === 'management' ? 'av-m' : 'av-u');
+  var letter = name.charAt(0).toUpperCase();
+  var avatarHtml = ch.profile_pic_url
+    ? '<img src="' + ch.profile_pic_url + '" class="ch-info-avatar" />'
+    : '<div class="av ' + roleClass + ' ch-info-avatar" style="font-size:28px">' + letter + '</div>';
+  var html = '';
+  // Header
+  html += '<div class="ch-info-header">' + avatarHtml;
+  html += '<button class="ch-info-close" onclick="closeRpanel()"><i class="ti ti-x"></i></button>';
+  html += '<div class="ch-info-name">' + escHtml(name) + '</div>';
+  html += '<div class="ch-info-desc">' + escHtml(desc) + '</div>';
+  html += '<div style="font-size:13px;color:var(--text-muted);margin-top:6px">' + memberCount + ' member' + (memberCount === 1 ? '' : 's') + '</div>';
+  html += '</div>';
+  // Media | Links | Docs tabs
+  html += '<div class="ch-info-sec" style="padding-bottom:0">';
+  html += '<div class="ch-info-tabs">';
+  html += '<div class="ch-info-tab active" data-tab="media" onclick="switchInfoTab(\'media\')">Media</div>';
+  html += '<div class="ch-info-tab" data-tab="links" onclick="switchInfoTab(\'links\')">Links</div>';
+  html += '<div class="ch-info-tab" data-tab="docs" onclick="switchInfoTab(\'docs\')">Docs</div>';
+  html += '</div>';
+  html += '<div class="ch-info-tab-content active" id="chInfoMedia"><div class="empty-state-tab">No media found</div></div>';
+  html += '<div class="ch-info-tab-content" id="chInfoLinks"><div class="empty-state-tab">No links found</div></div>';
+  html += '<div class="ch-info-tab-content" id="chInfoDocs"><div class="empty-state-tab">No documents found</div></div>';
+  html += '</div>';
+  // Members section (collapsible)
+  html += '<div class="ch-info-sec">';
+  html += '<div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="toggleMembersSection()">';
+  html += '<div class="rp-label" style="margin-bottom:0">Members</div>';
+  html += '<i class="ti ti-chevron-down" id="membersChevron" style="color:var(--text-muted);font-size:14px;transition:transform 0.2s"></i>';
+  html += '</div>';
+  html += '<div id="membersSection" style="margin-top:12px">';
+  html += '<input class="mem-search" id="memSearch" type="text" placeholder="Search member..." oninput="filterMembers(this.value)" />';
+  html += '<div id="memberList"></div>';
+  html += '<div id="chInfoActionBar" style="padding: 0 0 16px"></div>';
+  html += '</div></div>';
+  document.getElementById('rpanelContent').innerHTML = html;
+  _removeMode = false;
+  renderMembers();
+  rpanel.classList.add('open');
+  document.getElementById('hdrMenu').style.display = 'none';
+  // Load Media tab content
+  switchInfoTab('media');
+}
+function openContactInfoFromDm() {
+  if (_activeRpanel === 'contact-info') { closeRpanel(); return; }
+  var slug = CURRENT_SLUG;
+  if (!slug || !slug.startsWith('dm-')) return;
+  var parts = slug.split('-');
+  if (parts.length !== 3) return;
+  var uid1 = parseInt(parts[1]), uid2 = parseInt(parts[2]);
+  var otherId = uid1 === USER_DATA.id ? uid2 : uid1;
+  var otherUser = ALL_USERS.find(function(u) { return u.id === otherId; });
+  if (otherUser) openContactInfo(otherUser);
+}
+function openContactInfo(u) {
+  if (_activeRpanel === 'contact-info') { closeRpanel(); return; }
+  _activeRpanel = 'contact-info';
+  var rpanel = document.getElementById('rpanel');
+  var slug = CURRENT_SLUG;
+  var roleClass = u.role === 'admin' ? 'av-a' : (u.role === 'management' ? 'av-m' : 'av-u');
+  var letter = (u.initial || u.username.charAt(0).toUpperCase());
+  var avatarHtml = u.profile_pic_url
+    ? '<img src="' + u.profile_pic_url + '" class="ch-info-avatar" />'
+    : '<div class="av ' + roleClass + ' ch-info-avatar" style="font-size:28px">' + letter + '</div>';
+  var isOnline = onlineUserIds.has(u.id);
+  var statusText = '';
+  if (isOnline) {
+    statusText = '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px"></span> Online';
+  } else {
+    var seenText = timeAgo(u.last_seen);
+    statusText = seenText === 'Offline' ? 'Offline' : 'Last seen ' + seenText;
+  }
+  var roleBadge = u.role === 'admin' ? 'Admin' : (u.role === 'management' ? 'Management' : 'Employee');
+  var html = '';
+  // Header
+  html += '<div class="ch-info-header">' + avatarHtml;
+  html += '<button class="ch-info-close" onclick="closeRpanel()"><i class="ti ti-x"></i></button>';
+  html += '<div class="ch-info-name">' + escHtml(u.username) + '</div>';
+  html += '<div style="font-size:13px;color:var(--text-muted);margin-top:4px">' + roleBadge + '</div>';
+  html += '<div style="font-size:12px;color:var(--text-muted);margin-top:4px">' + statusText + '</div>';
+  html += '</div>';
+  // Details
+  html += '<div class="ch-info-sec">';
+  if (u.email) html += '<div class="ci-detail"><i class="ti ti-mail"></i><span>' + escHtml(u.email) + '</span></div>';
+  if (u.department) html += '<div class="ci-detail"><i class="ti ti-building"></i><span>' + escHtml(u.department) + '</span></div>';
+  if (u.about) html += '<div class="ci-detail"><i class="ti ti-message-2"></i><span>' + escHtml(u.about) + '</span></div>';
+  html += '</div>';
+  // Media | Links | Docs tabs
+  html += '<div class="ch-info-sec" style="padding-bottom:0">';
+  html += '<div class="ch-info-tabs">';
+  html += '<div class="ch-info-tab active" data-tab="media" onclick="switchInfoTab(\'media\')">Media</div>';
+  html += '<div class="ch-info-tab" data-tab="links" onclick="switchInfoTab(\'links\')">Links</div>';
+  html += '<div class="ch-info-tab" data-tab="docs" onclick="switchInfoTab(\'docs\')">Docs</div>';
+  html += '</div>';
+  html += '<div class="ch-info-tab-content active" id="chInfoMedia"><div class="empty-state-tab">No media found</div></div>';
+  html += '<div class="ch-info-tab-content" id="chInfoLinks"><div class="empty-state-tab">No links found</div></div>';
+  html += '<div class="ch-info-tab-content" id="chInfoDocs"><div class="empty-state-tab">No documents found</div></div>';
+  html += '</div>';
+  // Actions
+  html += '<div class="ch-info-sec">';
+  html += '<div class="ci-action" onclick="showToast(\'Notifications muted for this chat\', \'ti-bell-off\', \'info\')"><i class="ti ti-bell-off"></i> Mute Notifications</div>';
+  html += '<div class="ci-action" onclick="if(confirm(\'Clear all messages in this chat?\')){showToast(\'Chat cleared\',\'ti-message-off\',\'info\')}"><i class="ti ti-message-off"></i> Clear Chat</div>';
+  html += '<div class="ci-action danger" onclick="if(confirm(\'Delete this chat for you?\')){window.location.href=urlWithTag(\'/\')}"><i class="ti ti-trash"></i> Delete Chat</div>';
+  html += '</div>';
+  document.getElementById('rpanelContent').innerHTML = html;
+  rpanel.classList.add('open');
+  document.getElementById('hdrMenu').style.display = 'none';
+  // Load Media tab content
+  switchInfoTab('media');
+}
+var _sharedDataLoaded = {};
+function switchInfoTab(tab) {
+  document.querySelectorAll('.ch-info-tab').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  document.querySelectorAll('.ch-info-tab-content').forEach(function(c) {
+    c.classList.toggle('active', c.id === 'chInfo' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  });
+  var slug = CURRENT_SLUG;
+  if (!_sharedDataLoaded[slug]) {
+    fetch('/channel/' + slug + '/shared/')
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        _sharedDataLoaded[slug] = d;
+        renderChannelShared(d, tab);
+      })
+      .catch(function() {});
+  } else {
+    renderChannelShared(_sharedDataLoaded[slug], tab);
+  }
+}
+function renderChannelShared(data, activeTab) {
+  // Media
+  var mediaEl = document.getElementById('chInfoMedia');
+  if (data.media && data.media.length > 0) {
+    var grid = '<div class="media-grid">';
+    data.media.forEach(function(m) {
+      grid += '<div class="media-item" onclick="window.open(\'' + m.image_url + '\')"><img src="' + m.image_url + '" /></div>';
+    });
+    grid += '</div>';
+    mediaEl.innerHTML = grid;
+  } else {
+    mediaEl.innerHTML = '<div class="empty-state-tab">No media found</div>';
+  }
+  // Links
+  var linksEl = document.getElementById('chInfoLinks');
+  if (data.links && data.links.length > 0) {
+    var linksHtml = '';
+    data.links.forEach(function(l) {
+      linksHtml += '<div class="link-item"><a class="link-url" href="' + l.url + '" target="_blank"><i class="ti ti-external-link"></i>' + escHtml(l.url) + '</a></div>';
+    });
+    linksEl.innerHTML = linksHtml;
+  } else {
+    linksEl.innerHTML = '<div class="empty-state-tab">No links found</div>';
+  }
+  // Docs
+  var docsEl = document.getElementById('chInfoDocs');
+  if (data.docs && data.docs.length > 0) {
+    var docsHtml = '';
+    data.docs.forEach(function(d) {
+      var ext = (d.file_ext || '.file').replace('.', '');
+      var iconClass = ['pdf','doc','docx','xls','xlsx','ppt','pptx','zip','rar'].indexOf(ext) >= 0 ? ext : 'default';
+      docsHtml += '<div class="doc-item">';
+      docsHtml += '<div class="doc-icon ' + iconClass + '"><i class="ti ti-file"></i></div>';
+      docsHtml += '<div class="doc-info"><div class="doc-name">' + escHtml(d.file_name) + '</div><div class="doc-meta">' + ext.toUpperCase() + '</div></div>';
+      docsHtml += '<div class="doc-dl" onclick="window.open(\'' + d.file_url + '\')"><i class="ti ti-download"></i></div>';
+      docsHtml += '</div>';
+    });
+    docsEl.innerHTML = docsHtml;
+  } else {
+    docsEl.innerHTML = '<div class="empty-state-tab">No documents found</div>';
+  }
+  // Re-apply active tab
+  document.querySelectorAll('.ch-info-tab-content').forEach(function(c) {
+    c.classList.toggle('active', c.id === 'chInfo' + activeTab.charAt(0).toUpperCase() + activeTab.slice(1));
+  });
+}
+var _membersSectionOpen = true;
+function toggleMembersSection() {
+  _membersSectionOpen = !_membersSectionOpen;
+  document.getElementById('membersSection').style.display = _membersSectionOpen ? '' : 'none';
+  document.getElementById('membersChevron').style.transform = _membersSectionOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+}
+/* ═══════════════════════════════════════
+   RENDER CHANNELS
+   ═══════════════════════════════════════ */
+function renderChannels() {
+  var list = document.getElementById('sidebarList');
+  var existing = list.querySelectorAll('[data-type="channels"]');
+  existing.forEach(function(el) { el.remove(); });
+  CHANNELS.forEach(function(ch) {
+    var div = document.createElement('div');
+    div.className = 'ch-item' + (ch.slug === CURRENT_SLUG ? ' active' : '');
+    div.dataset.slug = ch.slug;
+    div.dataset.type = 'channels';
+    var badgeHtml = ch.unread > 0 ? '<span class="badge" id="badge-' + ch.slug + '">' + ch.unread + '</span>' : '';
+    var avatarHtml = '';
+    if (ch.profile_pic_url) {
+      avatarHtml = '<img src="' + ch.profile_pic_url + '" class="ch-avatar" />';
+    } else {
+      var rc = ch.slug === 'admin' ? 'av-a' : (ch.slug === 'management' ? 'av-m' : 'av-u');
+      var letter = ch.name.charAt(0).toUpperCase();
+      avatarHtml = '<div class="av ' + rc + ' ch-avatar">' + letter + '</div>';
+    }
+    div.innerHTML = avatarHtml + '<span class="ch-name">' + escHtml(ch.name) + '</span>' + badgeHtml;
+    div.onclick = function() { if (ch.slug !== CURRENT_SLUG) switchChannel(ch.slug); };
+    list.appendChild(div);
+  });
+  applyTabVisibility();
+}
+
+function getChannelIcon(slug) {
+  var icons = {
+    'operations': 'ti ti-settings',
+    'development': 'ti ti-code',
+    'finance': 'ti ti-coin',
+    'hr': 'ti ti-users',
+    'ai_ml': 'ti ti-brain',
+    'qa': 'ti ti-bug',
+    'surveyor': 'ti ti-clipboard-list',
+    'management': 'ti ti-user-cog',
+    'business_development': 'ti ti-trending-up',
+    'gis': 'ti ti-map',
+    'general': 'ti ti-message',
+  };
+  return 'ti ' + (icons[slug] || 'ti ti-hash');
+}
+
+function renderChatHeader() {
+  var slug = CURRENT_SLUG;
+  var el = document.getElementById('hdrAvatar');
+  if (!el) return;
+  if (slug.startsWith('dm-')) {
+    var parts = slug.split('-');
+    if (parts.length === 3) {
+      var uid1 = parseInt(parts[1]), uid2 = parseInt(parts[2]);
+      var otherId = uid1 === USER_DATA.id ? uid2 : uid1;
+      var other = ALL_USERS.find(function(u) { return u.id === otherId; });
+      if (other) {
+        if (other.profile_pic_url) {
+          el.innerHTML = '<img src="' + other.profile_pic_url + '" class="hdr-avatar-img" />';
+        } else {
+          var rc = other.role === 'admin' ? 'av-a' : (other.role === 'management' ? 'av-m' : 'av-u');
+          el.innerHTML = '<div class="av ' + rc + '">' + other.initial + '</div>';
+        }
+        document.getElementById('memberCountWrap').style.display = 'none';
+        document.getElementById('chatSub').textContent = other.role === 'admin' ? 'Admin' : (other.role === 'management' ? 'Management' : 'Employee');
+        return;
+      }
+    }
+    el.innerHTML = '<i class="ti ti-message" style="font-size:22px;color:var(--accent)"></i>';
+  } else {
+    var ch = CHANNELS.find(function(c) { return c.slug === slug; });
+    if (ch && ch.profile_pic_url) {
+      el.innerHTML = '<img src="' + ch.profile_pic_url + '" class="hdr-avatar-img" />';
+    } else {
+      var letter = ch ? ch.name.charAt(0).toUpperCase() : slug.charAt(0).toUpperCase();
+      var rc = slug === 'admin' ? 'av-a' : (slug === 'management' ? 'av-m' : 'av-u');
+      el.innerHTML = '<div class="av ' + rc + '" style="width:40px;height:40px;font-size:16px;border-radius:50%">' + letter + '</div>';
+    }
+    document.getElementById('memberCountWrap').style.display = '';
+  }
+}
+
+function renderDmList() {
+  var list = document.getElementById('sidebarList');
+  var existing = list.querySelectorAll('[data-type="dm"]');
+  existing.forEach(function(el) { el.remove(); });
+  var dms = ALL_USERS.filter(function(u) { return u.id !== USER_DATA.id; });
+  if (dms.length === 0) {
+    return;
+  }
+  dms.forEach(function(u) {
+    var div = document.createElement('div'); div.className = 'ch-item';
+    div.dataset.type = 'dm';
+    var avatarHtml = '';
+    if (u.profile_pic_url) {
+      avatarHtml = '<img src="' + u.profile_pic_url + '" class="ch-avatar" />';
+    } else {
+      var rc = u.role === 'admin' ? 'av-a' : (u.role === 'management' ? 'av-m' : 'av-u');
+      avatarHtml = '<div class="av ' + rc + ' ch-avatar">' + (u.initial || u.username.charAt(0).toUpperCase()) + '</div>';
+    }
+    div.innerHTML = avatarHtml + '<span class="ch-name">' + escHtml(u.username) + '</span>';
+    div.onclick = function() {
+      var slug = 'dm-' + Math.min(USER_DATA.id, u.id) + '-' + Math.max(USER_DATA.id, u.id);
+      window.location.href = urlWithTag('/channel/' + slug + '/');
+    };
+    list.appendChild(div);
+  });
+  applyTabVisibility();
+}
+
+var _removeMode = false;
+var _profileUserId = null;
+
+function renderMembers() {
+  var list = document.getElementById('memberList'); if (!list) return;
+  list.innerHTML = '';
+  var q = (_memberSearchQuery || '').toLowerCase();
+  ALL_USERS.forEach(function(u) {
+    if (q && u.username.toLowerCase().indexOf(q) === -1) return;
+    var div = document.createElement('div'); div.className = 'mem-row';
+    div.id = 'memRow-' + u.id;
+    var roleClass = u.role === 'admin' ? 'av-a' : (u.role === 'management' ? 'av-m' : 'av-u');
+    var chkHtml = '';
+    if (_removeMode) {
+      var checked = selectedUsers.includes(u.id) ? ' on' : '';
+      chkHtml = '<div class="chkbox' + checked + '" onclick="event.stopPropagation();toggleUserSelect(' + u.id + ',this)"><i class="ti ti-check"></i></div>';
+    }
+    var avatarHtml = '';
+    if (u.profile_pic_url) {
+      avatarHtml = '<img src="' + u.profile_pic_url + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover" />';
+    } else {
+      avatarHtml = '<div class="av ' + roleClass + '" style="width:28px;height:28px;font-size:11px">' + u.initial + '</div>';
+    }
+    div.innerHTML = chkHtml + avatarHtml + '<div class="mem-info"><div class="mem-name">' + escHtml(u.username) + '</div></div>';
+    list.appendChild(div);
+  });
+}
+
+var _memberSearchQuery = '';
+function filterMembers(q) { _memberSearchQuery = q; renderMembers(); }
+
+function timeAgo(isoStr) {
+  if (!isoStr) return 'Offline';
+  var d = new Date(isoStr);
+  if (isNaN(d.getTime())) return 'Offline';
+  var now = new Date();
+  var diff = Math.floor((now - d) / 1000);
+  if (diff < 5) return 'Just now';
+  if (diff < 60) return diff + 's ago';
+  var min = Math.floor(diff / 60);
+  if (min < 60) return min + 'm ago';
+  var hr = Math.floor(min / 60);
+  if (hr < 24) return hr + 'h ago';
+  var days = Math.floor(hr / 24);
+  if (days === 1) return 'Yesterday';
+  return days + ' days ago';
+}
+
+function openProfile(userId) {
+  var u = ALL_USERS.find(function(x) { return x.id === userId; });
+  if (!u) return;
+  _profileUserId = userId;
+  // Reset detail icons to user defaults
+  document.getElementById('profEmail').parentElement.querySelector('i').className = 'ti ti-mail';
+  document.getElementById('profDept').parentElement.querySelector('i').className = 'ti ti-building';
+  document.getElementById('profAbout').parentElement.querySelector('i').className = 'ti ti-message-2';
+  document.getElementById('profStatus').parentElement.querySelector('i').className = 'ti ti-clock';
+  document.getElementById('profName').textContent = u.username;
+  var roleEl = document.getElementById('profRole');
+  if (u.role === 'admin') roleEl.innerHTML = '<span class="badge-admin">Admin</span>';
+  else if (u.role === 'management') roleEl.innerHTML = '<span class="badge-management">Management</span>';
+  else roleEl.innerHTML = '<span class="badge-employee">Employee</span>';
+  document.getElementById('profEmail').textContent = u.email || '—';
+  document.getElementById('profDept').textContent = u.department || '—';
+  document.getElementById('profAbout').textContent = u.about || '—';
+  var av = document.getElementById('profAvatar');
+  if (u.profile_pic_url) {
+    av.innerHTML = '<img src="' + u.profile_pic_url + '" alt="' + escHtml(u.username) + '" />';
+  } else {
+    av.textContent = u.initial;
+  }
+  var roleClass = u.role === 'admin' ? 'av-a' : (u.role === 'management' ? 'av-m' : 'av-u');
+  av.className = 'profile-avatar ' + roleClass;
+  var isOnline = onlineUserIds.has(u.id);
+  var statusEl = document.getElementById('profStatus');
+  if (isOnline) {
+    statusEl.innerHTML = '<span class="profile-dot online"></span> Online';
+  } else {
+    var seenText = timeAgo(u.last_seen);
+    statusEl.innerHTML = '<span class="profile-dot offline"></span> ' + (seenText === 'Offline' ? 'Offline' : 'Last seen ' + seenText);
+  }
+  // Action buttons
+  var actionsEl = document.getElementById('profActions');
+  var html = '';
+  var isSelf = String(userId) === String(USER_DATA.id);
+  var isAdmin = USER_DATA.role === 'admin';
+  if (!isSelf) {
+    html += '<button class="profile-action-btn primary" onclick="dmFromProfile()"><i class="ti ti-message"></i> Send Message</button>';
+  }
+  if (isSelf || isAdmin) {
+    html += '<button class="profile-action-btn secondary" onclick="openEditProfile()"><i class="ti ti-pencil"></i> Edit Profile</button>';
+  }
+  actionsEl.innerHTML = html;
+  document.getElementById('profileOverlay').classList.add('open');
+}
+
+function openEditProfile() {
+  var uid = _profileUserId;
+  closeProfile();
+  _profileUserId = uid;
+  openModal('editProfile');
+}
+
+function dmFromProfile() {
+  if (_profileUserId) openDm(_profileUserId);
+  closeProfile();
+}
+
+function openDm(userId) {
+  var slug = 'dm-' + Math.min(USER_DATA.id, userId) + '-' + Math.max(USER_DATA.id, userId);
+  window.location.href = urlWithTag('/channel/' + slug + '/');
+}
+
+function onHdrAvatarClick() {
+  var slug = CURRENT_SLUG;
+  if (slug.startsWith('dm-')) {
+    var parts = slug.split('-');
+    if (parts.length === 3) {
+      var uid1 = parseInt(parts[1]), uid2 = parseInt(parts[2]);
+      var otherId = uid1 === USER_DATA.id ? uid2 : uid1;
+      openProfile(otherId);
+    }
+  }
+}
+
+function openChannelPopup() {
+  var slug = CURRENT_SLUG;
+  var ch = CHANNELS.find(function(c) { return c.slug === slug; });
+  if (!ch) return;
+  var isAdmin = USER_DATA.role === 'admin';
+  var name = ch.name;
+  var desc = ch.description || 'No description';
+  var mc = ch.member_count || 0;
+  var letter = name.charAt(0).toUpperCase();
+  var rc = slug === 'admin' ? 'av-a' : (slug === 'management' ? 'av-m' : 'av-u');
+  document.getElementById('profName').textContent = name;
+  document.getElementById('profRole').innerHTML = '<span class="badge-employee">Channel</span>';
+  document.getElementById('profEmail').textContent = desc;
+  document.getElementById('profEmail').parentElement.querySelector('i').className = 'ti ti-file-description';
+  document.getElementById('profDept').textContent = mc + ' member' + (mc === 1 ? '' : 's');
+  document.getElementById('profDept').parentElement.querySelector('i').className = 'ti ti-users';
+  document.getElementById('profAbout').textContent = 'Team channel';
+  document.getElementById('profAbout').parentElement.querySelector('i').className = 'ti ti-info-circle';
+  document.getElementById('profStatus').innerHTML = '<span>' + slug + '</span>';
+  document.getElementById('profStatus').parentElement.querySelector('i').className = 'ti ti-hash';
+  var av = document.getElementById('profAvatar');
+  if (ch.profile_pic_url) {
+    av.innerHTML = '<img src="' + ch.profile_pic_url + '" alt="' + escHtml(name) + '" />';
+  } else {
+    av.textContent = letter;
+    av.className = 'profile-avatar ' + rc;
+  }
+  var actionsEl = document.getElementById('profActions');
+  if (isAdmin) {
+    actionsEl.innerHTML = '<button class="profile-action-btn primary" onclick="closePopupAndEditChannel()"><i class="ti ti-pencil"></i> Edit Channel</button>';
+  } else {
+    actionsEl.innerHTML = '';
+  }
+  document.getElementById('profileOverlay').classList.add('open');
+  window._channelPopupOpen = true;
+}
+
+function closePopupAndEditChannel() {
+  closeProfile();
+  openModal('editChannel');
+}
+
+function closeProfile() {
+  document.getElementById('profileOverlay').classList.remove('open');
+  _profileUserId = null;
+  window._channelPopupOpen = false;
+}
+
+function toggleRemoveMode() {
+  _removeMode = !_removeMode;
+  var bar = document.getElementById('chInfoActionBar');
+  if (_removeMode) {
+    if (bar) { bar.innerHTML = '<button class="ch-info-action" onclick="toggleRemoveMode()" style="border-color:var(--red);color:var(--red)"><i class="ti ti-check"></i> Done Removing</button>'; }
+    // Auto-expand members section
+    _membersSectionOpen = false; toggleMembersSection();
+    showToast('Select members to remove, then click Done', 'ti-user-minus', 'warn');
+  } else {
+    if (bar) { bar.innerHTML = ''; }
+    if (selectedUsers.length > 0) confirmRemoveSelected();
+  }
+  renderMembers();
+}
+
+function confirmRemoveSelected() {
+  if (selectedUsers.length === 0) { showToast('No members selected', 'ti-alert-circle', 'warn'); return; }
+  var names = selectedUsers.map(function(id) {
+    var u = ALL_USERS.find(function(x) { return x.id === id; });
+    return u ? u.username : id;
+  }).join(', ');
+  if (!confirm('Remove ' + selectedUsers.length + ' member(s): ' + names + '?')) return;
+  fetch('/channel/manage-users/' + CURRENT_SLUG + '/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+    body: JSON.stringify({ user_ids: selectedUsers, action: 'remove' })
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d.success) {
+      showToast('Member(s) removed', 'ti-user-minus', 'success');
+      selectedUsers = [];
+      location.reload();
+    } else { showToast(d.error || 'Failed to remove', 'ti-alert-circle', 'warn'); }
+  })
+  .catch(function(e) { showToast('Error: ' + e.message, 'ti-cloud-off', 'warn'); });
+}
+
+function toggleUserSelect(userId, el) {
+  var idx = selectedUsers.indexOf(userId);
+  if (idx > -1) { selectedUsers.splice(idx, 1); if (el) el.classList.remove('on'); }
+  else { selectedUsers.push(userId); if (el) el.classList.add('on'); }
+}
+
+/* ═══════════════════════════════════════
+   CHANNEL SWITCH
+   ═══════════════════════════════════════ */
+function switchChannel(slug) { window.location.href = urlWithTag('/channel/' + slug + '/'); }
+
+function updateBadges(unreadMap) {
+  CHANNELS.forEach(function(ch) {
+    var badge = document.getElementById('badge-' + ch.slug);
+    if (badge) {
+      var count = unreadMap[ch.slug] || 0;
+      badge.textContent = count; badge.style.display = count > 0 ? '' : 'none';
+    }
+  });
+}
+
+/* ═══════════════════════════════════════
+   WEBSOCKET
+   ═══════════════════════════════════════ */
+function connectWebSocket() {
+  var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+  var url = protocol + window.location.host + '/ws/chat/' + CURRENT_SLUG + '/';
+  if (chatSocket) try { chatSocket.close(); } catch(e) {}
+  chatSocket = new WebSocket(url);
+
+  chatSocket.onopen = function() {
+    document.querySelectorAll('[data-message-id]').forEach(function(el) {
+      var sid = el.dataset.senderId;
+      var mid = el.dataset.messageId;
+      if (sid && String(sid) !== String(USER_DATA.id) && mid) {
+        chatSocket.send(JSON.stringify({ type: 'seen', message_id: mid }));
+      }
+    });
+  };
+
+    chatSocket.onmessage = function(e) {
+    var data = JSON.parse(e.data);
+    if (data.type === 'message') {
+      var isMine = String(data.sender_id) === String(USER_DATA.id);
+      var mid = data.message_id;
+      if (mid && receivedMessageIds.has(mid)) return;
+      if (mid) receivedMessageIds.add(mid);
+      addMessage(data.sender, data.sender_id, data.message, mid, isMine, data.file_url, data.file_name, data.is_image, data.is_broadcast);
+      if (!isMine && mid) {
+        chatSocket.send(JSON.stringify({ type: 'seen', message_id: mid }));
+      }
+      if (isMine) {
+        document.getElementById('typingBar').innerHTML = '';
+        if (soundEnabled) playSentSound();
+      } else {
+        if (soundEnabled) playReceiveSound();
+        showToast('New message from ' + data.sender, 'ti-message', 'success');
+        updateNotifBadge(true);
+      }
+      return;
+    }
+    if (data.type === 'typing') { handleTyping(data); return; }
+    if (data.type === 'seen') return;
+    if (data.type === 'presence') {
+      if (data.action === 'online') {
+        onlineUserIds.add(data.user_id);
+      } else {
+        onlineUserIds.delete(data.user_id);
+      }
+      updateOnlineIndicators();
+      return;
+    }
+    if (data.type === 'notification') {
+      showToast(data.title, 'ti-bell-ring');
+      if (soundEnabled) playSound();
+      return;
+    }
+    if (data.type === 'error') {
+      showToast(data.message, 'ti-alert-circle', 'warn');
+      return;
+    }
+  };
+  chatSocket.onclose = function() { setTimeout(connectWebSocket, 3000); };
+}
+
+function connectNotificationSocket() {
+  var protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+  var url = protocol + window.location.host + '/ws/notifications/';
+  if (notifSocket) try { notifSocket.close(); } catch(e) {}
+  notifSocket = new WebSocket(url);
+  notifSocket.onmessage = function(e) {
+    var data = JSON.parse(e.data);
+    if (data.type === 'notification') {
+      showToast(data.title, 'ti-bell-ring');
+      if (soundEnabled) playSound();
+      if (data.channel_slug && data.channel_slug !== CURRENT_SLUG) {
+        var badge = document.getElementById('badge-' + data.channel_slug);
+        if (badge) { badge.textContent = (parseInt(badge.textContent) || 0) + 1; badge.style.display = ''; }
+      }
+      updateNotifBadge(true);
+      return;
+    }
+    if (data.type === 'unread_count') {
+      updateNotifBadge(data.count > 0, data.count);
+      return;
+    }
+  };
+  notifSocket.onclose = function() { setTimeout(connectNotificationSocket, 5000); };
+}
+
+/* ═══════════════════════════════════════
+   MESSAGES
+   ═══════════════════════════════════════ */
+function addMessage(sender, senderId, text, msgId, isMine, fileUrl, fileName, isImage, isBroadcast) {
+  var area = document.getElementById('messages');
+  var empty = area.querySelector('.empty-state');
+  if (empty) empty.remove();
+
+  var senderObj = ALL_USERS.find(function(u) { return u.id === senderId; }) || {};
+  var role = senderObj.role || 'employee';
+  var avClass = role === 'admin' ? 'av-a' : (role === 'management' ? 'av-m' : 'av-u');
+  var color = role === 'admin' ? 'var(--admin-color)' : (role === 'management' ? 'var(--mgmt-color)' : 'var(--blue-600)');
+  var initial = senderObj.initial || (sender ? sender[0] : '?');
+  var now = new Date();
+  var time = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  var div = document.createElement('div');
+  div.className = 'msg-row' + (isMine ? ' self' : '');
+  div.dataset.messageId = msgId;
+  div.dataset.senderId = senderId;
+
+  var contentHtml = escHtml(text || '');
+  if (isBroadcast) {
+    contentHtml = '<span class="msg-tag tag-bc" style="margin-bottom:4px;display:inline-block">Broadcast</span><br>' + contentHtml;
+  }
+  if (fileUrl) {
+    if (isImage) {
+      contentHtml += '<img class="img-preview" src="' + fileUrl + '" onclick="window.open(\'' + fileUrl + '\')" />';
+    } else {
+      contentHtml += '<div class="file-attach" onclick="window.open(\'' + fileUrl + '\')">' +
+        '<i class="ti ti-file"></i>' +
+        '<div class="file-info"><div class="file-name">' + escHtml(fileName) + '</div><div class="file-size">Click to download</div></div>' +
+        '<i class="ti ti-download file-dl"></i>' +
+        '</div>';
+    }
+  }
+
+  div.innerHTML =
+    '<div class="av ' + avClass + ' msg-av">' + initial + '</div>' +
+    '<div class="msg-body">' +
+      '<div class="msg-meta"><span class="msg-sender" style="color:' + color + '">' + escHtml(sender) + '</span>' +
+      '<span class="msg-time">' + time + '</span></div>' +
+      '<div class="bubble' + (isMine ? ' self' : '') + '">' + contentHtml + '</div>' +
+    '</div>';
+  area.appendChild(div);
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  var area = document.getElementById('messages');
+  setTimeout(function() { area.scrollTop = area.scrollHeight; }, 30);
+}
+
+/* ═══════════════════════════════════════
+   TYPING
+   ═══════════════════════════════════════ */
+function onType(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 100) + 'px';
+
+  if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+    chatSocket.send(JSON.stringify({
+      type: 'typing', sender: USER_DATA.username,
+      sender_id: USER_DATA.id, is_typing: true
+    }));
+  }
+
+  // Show own typing
+  var bar = document.getElementById('typingBar');
+  var color = currentRole === 'admin' ? 'var(--admin-color)' : 'var(--mgmt-color)';
+  bar.innerHTML = '<span style="color:' + color + ';font-weight:600">' + USER_DATA.username + '</span> is typing&nbsp;<div class="typing-dots"><span></span><span></span><span></span></div>';
+
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(function() {
+    if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+      chatSocket.send(JSON.stringify({
+        type: 'typing', sender: USER_DATA.username,
+        sender_id: USER_DATA.id, is_typing: false
+      }));
+    }
+    // Only clear if no other typing indicators
+    if (!Object.keys(typingUsers).length) bar.innerHTML = '';
+  }, 2000);
+}
+
+function handleTyping(data) {
+  var bar = document.getElementById('typingBar');
+  if (String(data.sender_id) === String(USER_DATA.id)) return;
+
+  // Right panel typing indicator
+  var typingEl = document.getElementById('memTyping-' + data.sender_id);
+  if (typingEl) {
+    if (data.is_typing) {
+      typingEl.textContent = 'typing...';
+      typingEl.style.display = '';
+    } else {
+      typingEl.style.display = 'none';
+    }
+  }
+
+  if (data.is_typing) {
+    typingUsers[data.sender_id] = data.sender;
+  } else {
+    delete typingUsers[data.sender_id];
+  }
+
+  var names = Object.values(typingUsers);
+  if (names.length === 0) {
+    bar.innerHTML = '';
+  } else if (names.length === 1) {
+    bar.innerHTML = '<span style="font-weight:500">' + escHtml(names[0]) + '</span> is typing&nbsp;<div class="typing-dots"><span></span><span></span><span></span></div>';
+  } else {
+    bar.innerHTML = '<span style="font-weight:500">' + escHtml(names.join(', ')) + '</span> are typing&nbsp;<div class="typing-dots"><span></span><span></span><span></span></div>';
+  }
+}
+
+/* ═══════════════════════════════════════
+   SEND
+   ═══════════════════════════════════════ */
+function toggleSendMenu() {
+  sendMenuOpen = !sendMenuOpen;
+  document.getElementById('sendMenu').style.display = sendMenuOpen ? 'block' : 'none';
+}
+
+function doSend(type) {
+  closeSendMenu();
+
+  if (type === 'channel') {
+    if (pendingFile) {
+      uploadFile(pendingFile);
+      return;
+    }
+    var txt = document.getElementById('msgInput').value.trim();
+    if (!txt) { showToast('Type a message first', 'ti-alert-circle', 'warn'); return; }
+    if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+      chatSocket.send(JSON.stringify({
+        type: 'message', message: txt,
+        sender: USER_DATA.username, sender_id: USER_DATA.id
+      }));
+      document.getElementById('msgInput').value = '';
+      document.getElementById('msgInput').style.height = 'auto';
+      document.getElementById('typingBar').innerHTML = '';
+    } else {
+      showToast('WebSocket not connected', 'ti-cloud-off', 'warn');
+    }
+  } else if (type === 'broadcast') {
+    var txt = document.getElementById('msgInput').value.trim();
+    if (!txt) { showToast('Type a message first', 'ti-alert-circle', 'warn'); return; }
+    fetch('/broadcast/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+      body: JSON.stringify({ message: txt, target: 'all' })
+    }).then(function(r) {
+      if (!r.ok) { showToast('Broadcast failed (' + r.status + ')', 'ti-alert-circle', 'warn'); return null; }
+      return r.json();
+    }).then(function(d) {
+      if (d && d.success) showToast('Broadcast sent to ' + d.messages.length + ' channels', 'ti-speakerphone', 'success');
+    }).catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    document.getElementById('msgInput').value = '';
+  }
+}
+
+function handleFile(input) {
+  if (input.files && input.files.length > 0) {
+    pendingFile = input.files[0];
+    showPendingFile();
+    input.value = '';
+  }
+}
+
+function showPendingFile() {
+  var existing = document.getElementById('pendingFileBar');
+  if (existing) existing.remove();
+  var bar = document.createElement('div');
+  bar.id = 'pendingFileBar';
+  bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 12px;margin-bottom:6px;background:var(--accent-bg);border-radius:var(--radius-sm);font-size:12px;';
+  var icon = pendingFile.type.startsWith('image/') ? 'ti ti-photo' : 'ti ti-file';
+  bar.innerHTML = '<i class="' + icon + '" style="color:var(--accent)"></i><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHtml(pendingFile.name) + '</span><span style="color:var(--text-muted)">' + formatFileSize(pendingFile.size) + '</span><i class="ti ti-x" style="cursor:pointer;color:var(--red);padding:2px" onclick="clearPendingFile()"></i>';
+  var msgbox = document.querySelector('.msgbox');
+  msgbox.insertBefore(bar, msgbox.firstChild);
+  document.getElementById('msgInput').focus();
+}
+
+function clearPendingFile() {
+  pendingFile = null;
+  var bar = document.getElementById('pendingFileBar');
+  if (bar) bar.remove();
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function uploadFile(file) {
+  var fd = new FormData();
+  fd.append('file', file);
+  fd.append('channel_slug', CURRENT_SLUG);
+  fd.append('message', document.getElementById('msgInput').value.trim());
+  fetch('/upload/', { method: 'POST', headers: { 'X-CSRFToken': CSRF_TOKEN }, body: fd })
+    .then(function(r) {
+      if (!r.ok) { showToast('Upload failed (' + r.status + ')', 'ti-alert-circle', 'warn'); return null; }
+      return r.json();
+    })
+    .then(function(d) {
+      if (d && d.success) {
+        showToast('File uploaded: ' + d.file_name, 'ti-circle-check', 'success');
+        document.getElementById('msgInput').value = '';
+        clearPendingFile();
+      }
+    })
+    .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+}
+
+/* ═══════════════════════════════════════
+   SEARCH
+   ═══════════════════════════════════════ */
+var currentTab = 'all';
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabAll').classList.toggle('active', tab === 'all');
+  document.getElementById('tabChannels').classList.toggle('active', tab === 'channels');
+  document.getElementById('tabDm').classList.toggle('active', tab === 'dm');
+  applyTabVisibility();
+  var searchInput = document.getElementById('sidebarSearch');
+  var ph = tab === 'channels' ? 'Search channels...' : (tab === 'dm' ? 'Search people...' : 'Search...');
+  searchInput.placeholder = ph;
+  searchInput.value = '';
+  filterSidebar('');
+}
+
+function applyTabVisibility() {
+  var tab = currentTab || 'all';
+  document.querySelectorAll('#sidebarList > [data-type]').forEach(function(el) {
+    el.style.display = (tab === 'all' || el.dataset.type === tab) ? '' : 'none';
+  });
+}
+
+function filterSidebar(q) {
+  var query = q.trim().toLowerCase();
+  var tab = currentTab || 'all';
+
+  var allItems = document.querySelectorAll('#sidebarList > [data-type]');
+  var visible = 0;
+  allItems.forEach(function(el) {
+    var matchesTab = (tab === 'all' || el.dataset.type === tab);
+    var name = el.querySelector('.ch-name') ? el.querySelector('.ch-name').textContent.toLowerCase() : '';
+    var matchesQuery = !query || name.includes(query);
+    el.style.display = (matchesTab && matchesQuery) ? '' : 'none';
+    if (matchesTab && matchesQuery) visible++;
+  });
+
+  document.getElementById('noResults').style.display = (visible === 0 && query) ? '' : 'none';
+}
+
+/* ═══════════════════════════════════════
+   SOUND
+   ═══════════════════════════════════════ */
+var audioInitialized = false;
+function initAudio() {
+  if (!audioInitialized) {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx.resume();
+      audioInitialized = true;
+    } catch(e) {}
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('tc_sound', soundEnabled ? 'on' : 'off');
+  updateSoundIcon();
+  
+  if (soundEnabled) {
+    initAudio();
+    playReceiveSound();
+  }
+  
+  showToast(soundEnabled ? 'Sound enabled' : 'Sound muted', 
+            soundEnabled ? 'ti-volume' : 'ti-volume-off',
+            soundEnabled ? 'success' : 'warn');
+}
+
+function updateSoundIcon() {
+  var el = document.getElementById('soundToggle');
+  if (soundEnabled) {
+    el.innerHTML = '<i class="ti ti-volume"></i>';
+    el.classList.remove('muted');
+    el.title = 'Sound enabled - click to mute';
+  } else {
+    el.innerHTML = '<i class="ti ti-volume-off"></i>';
+    el.classList.add('muted');
+    el.title = 'Sound muted - click to enable';
+  }
+}
+
+function playReceiveSound() {
+  try {
+    initAudio();
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.1);
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.3);
+    setTimeout(function() { ctx.close(); }, 400);
+  } catch(e) {}
+}
+
+function playSentSound() {
+  try {
+    initAudio();
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 600;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+    setTimeout(function() { ctx.close(); }, 200);
+  } catch(e) {}
+}
+
+function playSound() {
+  playReceiveSound();
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════ */
+function showToast(msg, icon, type) {
+  var c = document.getElementById('toastContainer');
+  var d = document.createElement('div');
+  d.className = 'toast' + (type ? ' ' + type : '');
+  d.innerHTML = '<i class="ti ' + (icon || 'ti-info-circle') + '"></i> ' + escHtml(msg);
+  c.appendChild(d);
+  setTimeout(function() { if (d.parentNode) d.parentNode.removeChild(d); }, 2700);
+}
+
+/* ═══════════════════════════════════════
+   MODALS
+   ═══════════════════════════════════════ */
+var modals = {
+  newChannel: {
+    title: 'Create Channel', sub: 'Name and describe your new channel.',
+    body: '<label>Channel name</label><input type="text" id="modalChName" placeholder="e.g. design-team" />' +
+          '<label>Description</label><input type="text" id="modalChDesc" placeholder="What is this channel for?" />',
+    confirm: 'Create',
+    onConfirm: function() {
+      var name = document.getElementById('modalChName').value.trim();
+      if (!name) { showToast('Enter a channel name', 'ti-alert-circle', 'warn'); return; }
+      var fd = new FormData();
+      fd.append('name', name);
+      fd.append('description', document.getElementById('modalChDesc').value.trim());
+      fetch('/channel/create/', { method: 'POST', headers: { 'X-CSRFToken': CSRF_TOKEN }, body: fd })
+        .then(function(r) { if (!r.ok) return null; return r.json(); })
+        .then(function(d) { if (d && d.success) { showToast('Channel "' + d.name + '" created!', 'ti-circle-check', 'success'); setTimeout(function() { window.location.reload(); }, 500); } else if (d) { showToast(d.error || 'Error', 'ti-alert-circle', 'warn'); } else { showToast('Request failed', 'ti-alert-circle', 'warn'); } })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    }
+  },
+  editChannel: {
+    title: 'Edit Channel', sub: 'Update channel name, description, or profile picture.',
+    body: '<label>Profile Picture</label><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+          '<span id="editChPicPreview"><i class="ti ti-hash" style="font-size:24px;color:var(--accent)"></i></span>' +
+          '<input type="file" id="editChPic" accept="image/*" style="font-size:12px;flex:1" /></div>' +
+          '<label>Channel name</label><input type="text" id="modalChName" value="' + escHtml(document.getElementById('chatTitle').textContent.trim()) + '" />' +
+          '<label>Description</label><input type="text" id="modalChDesc" value="' + escHtml((document.getElementById('chatDesc') ? document.getElementById('chatDesc').value : '')) + '" />',
+    confirm: 'Save',
+    onConfirm: function() {
+      var name = document.getElementById('modalChName').value.trim();
+      if (!name) { showToast('Enter a channel name', 'ti-alert-circle', 'warn'); return; }
+      var picFile = document.getElementById('editChPic').files[0];
+      function doChannelSave() {
+        var fd = new FormData();
+        fd.append('name', name);
+        fd.append('description', document.getElementById('modalChDesc').value.trim());
+        fetch('/channel/edit/' + CURRENT_SLUG + '/', { method: 'POST', headers: { 'X-CSRFToken': CSRF_TOKEN }, body: fd })
+          .then(function(r) { if (!r.ok) return null; return r.json(); })
+          .then(function(d) {
+            if (d && d.success) {
+              showToast('Channel updated', 'ti-pencil', 'success');
+              closeModal();
+              // Update local CHANNELS data
+              CHANNELS.forEach(function(ch) {
+                if (ch.slug === CURRENT_SLUG) {
+                  ch.name = name;
+                }
+              });
+              renderChannels();
+              renderChatHeader();
+              document.getElementById('chatTitle').textContent = name;
+              // Redirect if slug changed
+              if (d.slug && d.slug !== CURRENT_SLUG) { window.location.href = urlWithTag('/channel/' + d.slug + '/'); }
+            } else if (d) { showToast(d.error || 'Error', 'ti-alert-circle', 'warn'); } else { showToast('Request failed', 'ti-alert-circle', 'warn'); }
+          })
+          .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+      }
+      if (picFile) {
+        var fd = new FormData();
+        fd.append('profile_pic', picFile);
+        fetch('/channel/upload-pic/' + CURRENT_SLUG + '/', { method: 'POST', headers: { 'X-CSRFToken': CSRF_TOKEN }, body: fd })
+          .then(function(r) { return r.json(); })
+          .then(function(d) {
+            if (d.success) {
+              CHANNELS.forEach(function(ch) {
+                if (ch.slug === CURRENT_SLUG) ch.profile_pic_url = d.profile_pic_url;
+              });
+              renderChannels();
+              renderChatHeader();
+            } else { showToast('Pic upload failed', 'ti-alert-circle', 'warn'); }
+            doChannelSave();
+          })
+          .catch(function(e) { showToast('Pic upload error', 'ti-cloud-off', 'warn'); doChannelSave(); });
+      } else { doChannelSave(); }
+    }
+  },
+  delChannel: {
+    title: 'Delete Channel', sub: '⚠️ This permanently deletes the channel. Type the channel name to confirm.',
+    body: '<label>Type <strong>' + escHtml(document.getElementById('chatTitle').textContent.trim()) + '</strong> to confirm</label><input type="text" id="modalConfirmName" placeholder="Type channel name" />',
+    confirm: 'Delete', confirmClass: 'danger',
+    onConfirm: function() {
+      var name = document.getElementById('modalConfirmName').value.trim();
+      if (name !== document.getElementById('chatTitle').textContent.trim()) { showToast('Channel name does not match', 'ti-alert-circle', 'warn'); return; }
+      fetch('/channel/delete/' + CURRENT_SLUG + '/', { method: 'POST', headers: { 'X-CSRFToken': CSRF_TOKEN } })
+        .then(function(r) { if (!r.ok) return null; return r.json(); })
+        .then(function(d) { if (d && d.success) { showToast('Channel deleted', 'ti-trash', 'warn'); window.location.href = urlWithTag('/');
+        } else { showToast('Delete failed', 'ti-alert-circle', 'warn'); } })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    }
+  },
+  addUser: {
+    title: 'Add Users', sub: 'Select users to add to this channel.',
+    body: '<label>Select users</label><div class="user-check-list" id="addUserList"></div>',
+    confirm: 'Add',
+    onOpen: function() {
+      var list = document.getElementById('addUserList'); if (!list) return; list.innerHTML = '';
+      ALL_USERS.forEach(function(u) {
+        var d = document.createElement('div'); d.className = 'user-check-item';
+        d.innerHTML = '<div class="av ' + (u.role === 'admin' ? 'av-a' : u.role === 'management' ? 'av-m' : 'av-u') + '" style="width:26px;height:26px;font-size:10px">' + u.initial + '</div><span style="flex:1;font-size:13px">' + escHtml(u.username) + '</span><div class="chkbox" data-uid="' + u.id + '" onclick="event.stopPropagation();this.classList.toggle(\'on\');this.innerHTML=this.classList.contains(\'on\')?\'<i class=\\\'ti ti-check\\\'></i>\':\'\'"><i class="ti ti-check"></i></div>';
+        list.appendChild(d);
+      });
+    },
+    onConfirm: function() {
+      var ids = [];
+      document.querySelectorAll('#addUserList .chkbox.on').forEach(function(c) { ids.push(parseInt(c.dataset.uid)); });
+      if (!ids.length) { showToast('Select at least one user', 'ti-alert-circle', 'warn'); return; }
+      fetch('/channel/manage-users/' + CURRENT_SLUG + '/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ user_ids: ids, action: 'add' }) })
+        .then(function(r) { if (!r.ok) return null; return r.json(); })
+        .then(function(d) { if (d && d.success) { showToast('Users added', 'ti-user-plus', 'success'); setTimeout(function() { window.location.reload(); }, 500); } else { showToast('Request failed', 'ti-alert-circle', 'warn'); } })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    }
+  },
+  removeUser: {
+    title: 'Remove Users', sub: 'Select users to remove from this channel.',
+    body: '<label>Select users</label><div class="user-check-list" id="removeUserList"></div>',
+    confirm: 'Remove', confirmClass: 'danger',
+    onOpen: function() {
+      var list = document.getElementById('removeUserList'); if (!list) return; list.innerHTML = '';
+      ALL_USERS.forEach(function(u) {
+        var d = document.createElement('div'); d.className = 'user-check-item';
+        d.innerHTML = '<div class="av ' + (u.role === 'admin' ? 'av-a' : u.role === 'management' ? 'av-m' : 'av-u') + '" style="width:26px;height:26px;font-size:10px">' + u.initial + '</div><span style="flex:1;font-size:13px">' + escHtml(u.username) + '</span><div class="chkbox" data-uid="' + u.id + '" onclick="event.stopPropagation();this.classList.toggle(\'on\');this.innerHTML=this.classList.contains(\'on\')?\'<i class=\\\'ti ti-check\\\'></i>\':\'\'"><i class="ti ti-check"></i></div>';
+        list.appendChild(d);
+      });
+    },
+    onConfirm: function() {
+      var ids = [];
+      document.querySelectorAll('#removeUserList .chkbox.on').forEach(function(c) { ids.push(parseInt(c.dataset.uid)); });
+      if (!ids.length) { showToast('Select at least one user', 'ti-alert-circle', 'warn'); return; }
+      fetch('/channel/manage-users/' + CURRENT_SLUG + '/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ user_ids: ids, action: 'remove' }) })
+        .then(function(r) { if (!r.ok) return null; return r.json(); })
+        .then(function(d) { if (d && d.success) { showToast('Users removed', 'ti-user-minus', 'warn'); setTimeout(function() { window.location.reload(); }, 500); } else { showToast('Request failed', 'ti-alert-circle', 'warn'); } })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    }
+  },
+  broadcast: {
+    title: 'Broadcast', sub: 'Send a message to all channels.',
+    body: '<label>Message</label><textarea id="modalBcMsg" rows="3" placeholder="Type broadcast message..."></textarea><label>Target</label><select id="modalBcTarget"><option value="all">All channels</option><option value="selected">Selected channels</option></select><div id="bcChannelList" style="display:none;margin-top:6px"><label>Select channels</label><div class="user-check-list" id="bcChList"></div></div>',
+    confirm: 'Send Broadcast',
+    onOpen: function() {
+      var sel = document.getElementById('modalBcTarget');
+      if (sel) sel.onchange = function() {
+        document.getElementById('bcChannelList').style.display = this.value === 'selected' ? 'block' : 'none';
+        if (this.value === 'selected') renderBcChannels();
+      };
+    },
+    onConfirm: function() {
+      var msg = document.getElementById('modalBcMsg').value.trim();
+      if (!msg) { showToast('Enter a message', 'ti-alert-circle', 'warn'); return; }
+      var target = document.getElementById('modalBcTarget').value;
+      var channels = [];
+      if (target === 'selected') {
+        document.querySelectorAll('#bcChList .chkbox.on').forEach(function(c) { channels.push(c.dataset.slug); });
+        if (!channels.length) { showToast('Select at least one channel', 'ti-alert-circle', 'warn'); return; }
+      }
+      fetch('/broadcast/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ message: msg, target: target, channels: channels }) })
+        .then(function(r) { if (!r.ok) { showToast('Broadcast failed (' + r.status + ')', 'ti-alert-circle', 'warn'); return null; } return r.json(); })
+        .then(function(d) { if (d && d.success) { showToast('Broadcast sent to ' + d.messages.length + ' channels', 'ti-speakerphone', 'success'); closeModal(); } })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    }
+  },
+  multiUser: {
+    title: 'Multi-User Message', sub: 'Send to selected users.',
+    body: '<label>Select users</label><div class="user-check-list" id="multiUserList"></div><label style="margin-top:10px">Message</label><textarea id="modalMultiMsg" rows="2" placeholder="Type your message..."></textarea>',
+    confirm: 'Send',
+    onOpen: function() {
+      var list = document.getElementById('multiUserList'); if (!list) return; list.innerHTML = '';
+      ALL_USERS.forEach(function(u) {
+        if (u.id === USER_DATA.id) return;
+        var d = document.createElement('div'); d.className = 'user-check-item';
+        d.innerHTML = '<div class="av ' + (u.role === 'admin' ? 'av-a' : u.role === 'management' ? 'av-m' : 'av-u') + '" style="width:26px;height:26px;font-size:10px">' + u.initial + '</div><span style="flex:1;font-size:13px">' + escHtml(u.username) + '</span><div class="chkbox" data-uid="' + u.id + '" onclick="event.stopPropagation();this.classList.toggle(\'on\');this.innerHTML=this.classList.contains(\'on\')?\'<i class=\\\'ti ti-check\\\'></i>\':\'\'"><i class="ti ti-check"></i></div>';
+        list.appendChild(d);
+      });
+    },
+    onConfirm: function() {
+      var ids = []; document.querySelectorAll('#multiUserList .chkbox.on').forEach(function(c) { ids.push(parseInt(c.dataset.uid)); });
+      var msg = document.getElementById('modalMultiMsg').value.trim();
+      if (!ids.length) { showToast('Select at least one user', 'ti-alert-circle', 'warn'); return; }
+      if (!msg) { showToast('Enter a message', 'ti-alert-circle', 'warn'); return; }
+      fetch('/broadcast/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ message: msg, target: 'user', user_ids: ids }) })
+        .then(function(r) { if (!r.ok) { showToast('Failed (' + r.status + ')', 'ti-alert-circle', 'warn'); return null; } return r.json(); })
+        .then(function(d) { if (d && d.success) showToast('Sent to ' + ids.length + ' users', 'ti-users', 'success'); closeModal(); })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+    }
+  },
+  editProfile: {
+    title: 'Edit Profile', sub: '',
+    body: '<div id="editProfBody"></div>',
+    confirm: 'Save',
+    onOpen: function() {
+      var isSelf = String(_profileUserId) === String(USER_DATA.id) || !_profileUserId;
+      var isAdmin = USER_DATA.role === 'admin';
+      var u = ALL_USERS.find(function(x) { return x.id === (_profileUserId || USER_DATA.id); });
+      if (!u) { document.getElementById('editProfBody').innerHTML = 'User not found'; return; }
+      var initial = u.initial || '?';
+      var roleClass = u.role === 'admin' ? 'av-a' : (u.role === 'management' ? 'av-m' : 'av-u');
+      var picHtml = u.profile_pic_url
+        ? '<img src="' + u.profile_pic_url + '" style="width:40px;height:40px;border-radius:50%;object-fit:cover" />'
+        : '<div class="av ' + roleClass + '" style="width:40px;height:40px;font-size:16px">' + initial + '</div>';
+      var html = '<label>Profile Picture</label><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+        '<span id="editProfPicPreview">' + picHtml + '</span>' +
+        '<input type="file" id="editProfPic" accept="image/*" style="font-size:12px;flex:1" /></div>' +
+        '<label>Email</label><input type="email" id="editProfEmail" value="' + escHtml(u.email || '') + '" placeholder="email@example.com" />' +
+        '<label>Department</label><input type="text" id="editProfDept" value="' + escHtml(u.department || '') + '" placeholder="e.g. Engineering" />' +
+        '<label>About</label><textarea id="editProfAbout" rows="2" placeholder="Write a short bio...">' + escHtml(u.about || '') + '</textarea>';
+      if (!isSelf && isAdmin) {
+        var opts = '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Admin</option>' +
+                   '<option value="management"' + (u.role === 'management' ? ' selected' : '') + '>Management</option>' +
+                   '<option value="employee"' + (u.role === 'employee' ? ' selected' : '') + '>Employee</option>';
+        html += '<label>Role</label><select id="editProfRole">' + opts + '</select>';
+      }
+      document.getElementById('editProfBody').innerHTML = html;
+    },
+    onConfirm: function() {
+      var userId = _profileUserId || USER_DATA.id;
+      var u = ALL_USERS.find(function(x) { return x.id === userId; });
+      if (!u) { showToast('User not found', 'ti-alert-circle', 'warn'); return; }
+      var isSelf = String(userId) === String(USER_DATA.id);
+      var isAdmin = USER_DATA.role === 'admin';
+      // Upload profile pic first if selected
+      var picFile = document.getElementById('editProfPic').files[0];
+      function doSave() {
+        var email = document.getElementById('editProfEmail').value.trim();
+        var dept = document.getElementById('editProfDept').value.trim();
+        var about = document.getElementById('editProfAbout').value.trim();
+        var body = { user_id: isSelf ? undefined : userId, email: email, department: dept, about: about };
+        if (!isSelf && isAdmin) {
+          var roleSel = document.getElementById('editProfRole');
+          if (roleSel) body.role = roleSel.value;
+        }
+        fetch('/profile/update/', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+          body: JSON.stringify(body)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.success) {
+            showToast('Profile updated', 'ti-circle-check', 'success');
+            closeModal();
+            ALL_USERS.forEach(function(x) {
+              if (x.id === userId) {
+                x.email = d.email;
+                x.department = d.department;
+                x.about = d.about;
+                if (d.role) x.role = d.role;
+              }
+            });
+            openProfile(userId);
+  renderMembers();
+  renderChatHeader();
+          } else { showToast('Update failed', 'ti-alert-circle', 'warn'); }
+        })
+        .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+      }
+      if (picFile) {
+        var fd = new FormData();
+        fd.append('profile_pic', picFile);
+        if (!isSelf && isAdmin) fd.append('user_id', userId);
+        fetch('/profile/upload-pic/', {
+          method: 'POST', headers: { 'X-CSRFToken': CSRF_TOKEN }, body: fd
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d.success) {
+            ALL_USERS.forEach(function(x) {
+              if (x.id === userId) x.profile_pic_url = d.profile_pic_url;
+            });
+          } else { showToast('Pic upload failed', 'ti-alert-circle', 'warn'); }
+          doSave();
+        })
+        .catch(function(e) { showToast('Pic upload error', 'ti-cloud-off', 'warn'); doSave(); });
+      } else { doSave(); }
+    }
+  }
+};
+
+function renderBcChannels() {
+  var list = document.getElementById('bcChList'); if (!list) return; list.innerHTML = '';
+  CHANNELS.forEach(function(ch) {
+    var d = document.createElement('div'); d.className = 'user-check-item';
+    d.innerHTML = '<i class="ti ti-hash" style="color:var(--text-muted);font-size:14px"></i><span style="flex:1;font-size:13px">' + escHtml(ch.name) + '</span><div class="chkbox" data-slug="' + ch.slug + '" onclick="event.stopPropagation();this.classList.toggle(\'on\');this.innerHTML=this.classList.contains(\'on\')?\'<i class=\\\'ti ti-check\\\'></i>\':\'\'"><i class="ti ti-check"></i></div>';
+    list.appendChild(d);
+  });
+}
+
+function fmtTime(iso) {
+  var d = new Date(iso);
+  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+/* ═══════════════════════════════════════
+   MODAL SYSTEM
+   ═══════════════════════════════════════ */
+function openModal(key) {
+  var m = modals[key]; if (!m) return;
+  modalAction = key;
+  document.getElementById('modalTitle').textContent = m.title;
+  document.getElementById('modalSub').textContent = m.sub;
+  document.getElementById('modalBody').innerHTML = m.body;
+  var btn = document.getElementById('modalConfirm');
+  btn.textContent = m.confirm;
+  btn.className = 'modal-btn ' + (m.confirmClass || 'primary');
+  document.getElementById('modal').classList.add('open');
+  if (m.onOpen) setTimeout(m.onOpen, 0);
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); modalAction = ''; }
+function confirmModal() { var m = modals[modalAction]; if (m && m.onConfirm) m.onConfirm(); }
+
+/* ═══════════════════════════════════════
+   UTILITY
+   ═══════════════════════════════════════ */
+function escHtml(s) {
+  if (typeof s !== 'string') return String(s);
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ═══════════════════════════════════════
+   MANAGEMENT MODAL
+   ═══════════════════════════════════════ */
+function openMgmtModal() {
+  document.getElementById('mgmtModal').classList.add('open');
+  switchMgmtTab('singleUser');
+  renderMgmtSingleUser();
+  renderMgmtMultiUser();
+  renderMgmtChannels();
+  renderMgmtMultiCh();
+  renderMgmtGrpUsers();
+}
+
+function closeMgmtModal() {
+  document.getElementById('mgmtModal').classList.remove('open');
+}
+
+function switchMgmtTab(tab) {
+  document.querySelectorAll('.mgmt-tab').forEach(function(t) { t.classList.toggle('active', t.dataset.tab === tab); });
+  document.querySelectorAll('.mgmt-tab-content').forEach(function(c) { c.classList.toggle('active', c.id === 'tab-' + tab); });
+}
+
+function renderMgmtSingleUser() {
+  var list = document.getElementById('mgmtSingleUserList'); if (!list) return; list.innerHTML = '';
+  ALL_USERS.forEach(function(u) {
+    if (u.id === USER_DATA.id) return;
+    var d = document.createElement('div'); d.className = 'user-check-item';
+    d.innerHTML = '<div class="av ' + (u.role === 'admin' ? 'av-a' : u.role === 'management' ? 'av-m' : 'av-u') + '" style="width:26px;height:26px;font-size:10px">' + u.initial + '</div><span style="flex:1;font-size:13px">' + escHtml(u.username) + '</span>';
+    d.onclick = function() {
+      list.querySelectorAll('.user-check-item').forEach(function(i) { i.style.background = ''; });
+      d.style.background = 'var(--accent-light)';
+      d.dataset.selected = 'true';
+    };
+    list.appendChild(d);
+  });
+}
+
+function sendSingleUser() {
+  var sel = document.querySelector('#mgmtSingleUserList .user-check-item[data-selected="true"]');
+  if (!sel) { showToast('Select a user', 'ti-alert-circle', 'warn'); return; }
+  var username = sel.querySelector('span').textContent;
+  var user = ALL_USERS.find(function(u) { return u.username === username; });
+  if (!user) { showToast('User not found', 'ti-alert-circle', 'warn'); return; }
+  var msg = document.getElementById('mgmtSingleMsg').value.trim();
+  if (!msg) { showToast('Enter a message', 'ti-alert-circle', 'warn'); return; }
+  fetch('/broadcast/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ message: msg, target: 'user', user_ids: [user.id] }) })
+    .then(function(r) { if (!r.ok) { showToast('Failed (' + r.status + ')', 'ti-alert-circle', 'warn'); return null; } return r.json(); })
+    .then(function(d) { if (d && d.success) { showToast('Sent to ' + username, 'ti-circle-check', 'success'); document.getElementById('mgmtSingleMsg').value = ''; closeMgmtModal(); } })
+    .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+}
+
+function renderMgmtMultiUser() {
+  var list = document.getElementById('mgmtMultiUserList'); if (!list) return; list.innerHTML = '';
+  ALL_USERS.forEach(function(u) {
+    if (u.id === USER_DATA.id) return;
+    var d = document.createElement('div'); d.className = 'user-check-item';
+    d.innerHTML = '<div class="av ' + (u.role === 'admin' ? 'av-a' : u.role === 'management' ? 'av-m' : 'av-u') + '" style="width:26px;height:26px;font-size:10px">' + u.initial + '</div><span style="flex:1;font-size:13px">' + escHtml(u.username) + '</span><div class="chkbox" data-uid="' + u.id + '" onclick="event.stopPropagation();this.classList.toggle(\'on\');this.innerHTML=this.classList.contains(\'on\')?\'<i class=\\\'ti ti-check\\\'></i>\':\'\'"><i class="ti ti-check"></i></div>';
+    list.appendChild(d);
+  });
+}
+
+function sendMultiUser() {
+  var ids = []; document.querySelectorAll('#mgmtMultiUserList .chkbox.on').forEach(function(c) { ids.push(parseInt(c.dataset.uid)); });
+  var msg = document.getElementById('mgmtMultiMsg').value.trim();
+  if (!ids.length) { showToast('Select at least one user', 'ti-alert-circle', 'warn'); return; }
+  if (!msg) { showToast('Enter a message', 'ti-alert-circle', 'warn'); return; }
+  fetch('/broadcast/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ message: msg, target: 'user', user_ids: ids }) })
+    .then(function(r) { if (!r.ok) { showToast('Failed (' + r.status + ')', 'ti-alert-circle', 'warn'); return null; } return r.json(); })
+    .then(function(d) { if (d && d.success) { showToast('Sent to ' + ids.length + ' users', 'ti-circle-check', 'success'); document.getElementById('mgmtMultiMsg').value = ''; closeMgmtModal(); } })
+    .catch(function(e) { showToast('Network error', 'ti-cloud-off', 'warn'); });
+}
+
+function renderMgmtChannels() {
+  var sel = document.getElementById('mgmtChannelSelect'); if (!sel) return; sel.innerHTML = '';
+  CHANNELS.forEach(function(ch) {
+    var opt = document.createElement('option'); opt.value = ch.slug; opt.textContent = '#' + ch.name;
+    sel.appendChild(opt);
+  });
+}
+
+/* ═══════════════════════════════════════
+   EMOJI PICKER
+   ═══════════════════════════════════════ */
+var EMOJI_CATS = {
+  'Smileys': {
+    icon: '😊',
+    list: ['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒','🙄','😬','🤥','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵','🤯','🤠','🥳','🥸','😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬']
+  },
+  'Gestures': {
+    icon: '👍',
+    list: ['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦵','🦶','👂','👃','🧠','🦷','🦴','👀','👅','👄','💋','👶','🧒','👦','👧','🧑','👨','👩','🧔','👴','👵','🙍','🙎','💁','🙋','🧏','🙆','🙅','💆','💇','🚶','🧍','🧎','🏃']
+  },
+  'Nature': {
+    icon: '🐶',
+    list: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🐤','🐣','🐥','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐞','🐜','🦟','🦗','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🌵','🎄','🌲','🌳','🌴','🌱','🌿','☘️','🍀','🎍','🍃','🍂','🍁','🍄','🌾','💐','🌷','🌹','🥀','🌺','🌸','🌼','🌻','🌞','🌝','🌛','🌜','🌚','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌙','🌎','🌍','🌏','⭐','🌟','✨','⚡','☄️','💥','🔥','🌈','☀️','⛅','☁️','🌧️','🌨️','❄️','⛄','💨','💧','💦','☔','🌊','🌫️']
+  },
+  'Food': {
+    icon: '🍕',
+    list: ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🌽','🥕','🧄','🧅','🥔','🍠','🥐','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🍔','🍟','🍕','🥪','🥙','🌮','🌯','🥗','🥘','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🍤','🍙','🍚','🍘','🍥','🥠','🍢','🍡']
+  },
+  'Drink': {
+    icon: '☕',
+    list: ['🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','☕','🍵','🧃','🥤','🧋','🍶','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🧉','🍾','🧊','🥄','🍴','🍽️','🥣','🥢']
+  },
+  'Travel': {
+    icon: '🚗',
+    list: ['🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🚚','🚛','🚜','🏍️','🛵','🛺','🚲','🛴','🛹','🚏','⛽','⛵','🛶','🚤','🛸','🚀','🛰️','✈️','🪂','🏔️','⛰️','🌋','🗻','🏕️','🏖️','🏜️','🏝️','🏟️','🏛️','🏘️','🏠','🏡','🏢','🏣','🏤','🏥','🏦','🏨','🏩','🏪','🏫','🏬','🏭','🏯','🏰','💒','🗼','🗽','⛪','🕌','🕍','🕋','⛩️']
+  },
+  'Activities': {
+    icon: '⚽',
+    list: ['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🥏','🎱','🏓','🏸','🏒','🏑','🥍','🏏','🥅','⛳','🪁','🏹','🎣','🤿','🥊','🛹','🛼','🛷','⛸️','🥌','🎿','⛷️','🏂','🪂','🏋️','🤼','🤸','🤺','⛹️','🤾','🏌️','🏇','🧘','🏄','🏊','🤽','🚣','🧗','🚵','🚴','🎯','🎳','🎰','🎲','🧩','♟️','🎭','🎨','🎪','🏆','🏅','🥇','🥈','🥉','🎖️','🏵️','🎗️','🎟️']
+  },
+  'Instruments': {
+    icon: '🎸',
+    list: ['🎹','🥁','🪘','🎷','🎺','🪗','🎸','🪕','🎻','🎬','🎤','🎧','🎼','🎵','🎶','🎙️','🎚️','🎛️','📯','🔔','🛎️','🤹','🎪','🪀','🪁','🪃','🪄','🪅','🪆']
+  },
+  'Objects': {
+    icon: '💡',
+    list: ['💻','🖥️','🖨️','⌨️','🖱️','🖲️','💽','💾','💿','📀','📷','📸','📹','🎥','📞','☎️','📟','📠','📺','📻','🧭','⏱️','⏲️','⏰','🕰️','⌚','📡','💡','🔦','🕯️','🧯','💸','💵','💴','💶','💷','💰','💳','💎','⚖️','🧰','🔧','🔨','⚒️','🛠️','🔩','⚙️','🧲','💣','🧪','🧬','🔬','🔭','💉','💊','🩹','🩺','🚪','🛏️','🛋️','🪑','🚽','🚿','🛁','🧴','🧹','🧺','🧻','🧼','🪥','🧽','🪣']
+  },
+  'Symbols': {
+    icon: '❤️',
+    list: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚧️','✴️','🆚','🈲','🈺','🈵','🈳','🈶','🉑','🆑','🆒','🆓','🆔','🆕','🆖','🆗','🆘','🆙','🆚','🈁','🈂️','🔴','🟠','🟡','🟢','🔵','🟣','🟤','⚫','⚪','🔶','🔷','🔸','🔹','🔺','🔻','💠','🔘','🔳','🔲','♻️','⚜️','✅','❌','❓','❗','‼️','⁉️','〽️','⚠️','🛑','⛔','🚫','🚳','🚭','🚯','🚱','🚷','📵','🔞']
+  }
+};
+var EMOJI_CAT_KEYS = Object.keys(EMOJI_CATS);
+var currentEmojiTab = 0;
+
+function initEmojiPicker() {
+  var picker = document.getElementById('emojiPicker');
+  picker.innerHTML = '';
+
+  // Category tabs
+  var tabsDiv = document.createElement('div'); tabsDiv.className = 'emoji-categories';
+  EMOJI_CAT_KEYS.forEach(function(key, i) {
+    var btn = document.createElement('button');
+    btn.className = 'emoji-cat-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = EMOJI_CATS[key].icon;
+    btn.title = key;
+    btn.dataset.cat = key;
+    btn.onclick = function(e) { e.stopPropagation(); switchEmojiTab(i); };
+    tabsDiv.appendChild(btn);
+  });
+  picker.appendChild(tabsDiv);
+
+  // Scrollable area
+  var scroll = document.createElement('div'); scroll.className = 'emoji-scroll';
+  EMOJI_CAT_KEYS.forEach(function(key) {
+    var content = document.createElement('div');
+    content.className = 'emoji-cat-content' + (key === EMOJI_CAT_KEYS[0] ? ' active' : '');
+    content.id = 'emoji-cat-' + key;
+    var grid = document.createElement('div'); grid.className = 'emoji-grid';
+    EMOJI_CATS[key].list.forEach(function(em) {
+      var btn = document.createElement('button');
+      btn.className = 'emoji-btn';
+      btn.textContent = em;
+      btn.onclick = function(e) { e.stopPropagation(); insertEmoji(em); };
+      grid.appendChild(btn);
+    });
+    content.appendChild(grid);
+    scroll.appendChild(content);
+  });
+  picker.appendChild(scroll);
+}
+
+function switchEmojiTab(idx) {
+  currentEmojiTab = idx;
+  document.querySelectorAll('.emoji-cat-btn').forEach(function(el, i) {
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.emoji-cat-content').forEach(function(el, i) {
+    el.classList.toggle('active', i === idx);
+  });
+}
+
+function toggleEmojiPicker() {
+  emojiPickerOpen = !emojiPickerOpen;
+  document.getElementById('emojiPicker').className = emojiPickerOpen ? 'emoji-picker open' : 'emoji-picker';
+}
+
+function closeEmojiPicker() {
+  emojiPickerOpen = false;
+  document.getElementById('emojiPicker').className = 'emoji-picker';
+}
+
+function insertEmoji(emoji) {
+  var ta = document.getElementById('msgInput');
+  var start = ta.selectionStart;
+  var end = ta.selectionEnd;
+  var val = ta.value;
+  ta.value = val.substring(0, start) + emoji + val.substring(end);
+  ta.selectionStart = ta.selectionEnd = start + emoji.length;
+  ta.focus();
+}
+
+/* ═══════════════════════════════════════
+   NOTIFICATION PANEL
+   ═══════════════════════════════════════ */
+function openNotifPanel() {
+  if (_activeRpanel === 'notifications') { closeRpanel(); return; }
+  _activeRpanel = 'notifications';
+  var rpanel = document.getElementById('rpanel');
+  var html = '';
+  html += '<div class="ch-info-header" style="padding:20px 16px 12px">';
+  html += '<button class="ch-info-close" onclick="closeRpanel()"><i class="ti ti-x"></i></button>';
+  html += '<div class="ch-info-name" style="font-size:16px"><i class="ti ti-bell-ring" style="margin-right:8px"></i>Notifications</div>';
+  html += '</div>';
+  html += '<div class="ch-info-tabs" style="border-bottom:1px solid var(--border)">';
+  html += '<div class="ch-info-tab active" data-notif-tab="all" onclick="switchNotifTab(\'all\')">All</div>';
+  html += '<div class="ch-info-tab" data-notif-tab="unread" onclick="switchNotifTab(\'unread\')">Unread</div>';
+  html += '</div>';
+  html += '<div style="padding:8px 16px;border-bottom:1px solid var(--border)">';
+  html += '<button class="ch-info-action" onclick="clearAllNotifications()" style="width:100%"><i class="ti ti-trash"></i> Clear All</button>';
+  html += '</div>';
+  html += '<div id="notifList" style="flex:1;overflow-y:auto;padding:4px 0"></div>';
+  html += '<div id="notifFooter" style="display:none;padding:8px 16px;border-top:1px solid var(--border);text-align:center">';
+  html += '<button class="ch-info-action" id="notifToggleBtn" onclick="toggleNotifShowAll()" style="width:100%"><i class="ti ti-eye"></i> View All</button>';
+  html += '</div>';
+  document.getElementById('rpanelContent').innerHTML = html;
+  _notifTab = 'all';
+  _notifShowAll = false;
+  rpanel.classList.add('open');
+  document.getElementById('hdrMenu').style.display = 'none';
+  loadNotifications();
+}
+function toggleNotifPanel() {
+  if (_activeRpanel === 'notifications') { closeRpanel(); }
+  else { openNotifPanel(); }
+}
+function updateNotifBadge(hasUnread, count) {
+  var badge = document.getElementById('notifBadge');
+  if (hasUnread) {
+    badge.style.display = 'flex';
+    badge.textContent = count || '!';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+function loadNotifications() {
+  var list = document.getElementById('notifList');
+  if (!list) return;
+  list.innerHTML = '<div class="notif-loading">Loading...</div>';
+  fetch('/notifications/')
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      _notifData = d.notifications || [];
+      renderNotifList();
+    })
+    .catch(function() {
+      list.innerHTML = '<div class="notif-empty">Error loading notifications</div>';
+    });
+}
+function renderNotifList() {
+  var list = document.getElementById('notifList');
+  var footer = document.getElementById('notifFooter');
+  if (!list) return;
+  var filtered = _notifTab === 'unread'
+    ? _notifData.filter(function(n) { return !n.is_read; })
+    : _notifData;
+  if (!filtered.length) {
+    list.innerHTML = '<div class="notif-empty">No notifications yet</div>';
+    if (footer) footer.style.display = 'none';
+    return;
+  }
+  var showAll = _notifShowAll || filtered.length <= 5;
+  var displayed = showAll ? filtered : filtered.slice(0, 5);
+  list.innerHTML = '';
+  displayed.forEach(function(n) {
+    var div = document.createElement('div');
+    div.className = 'notif-item' + (n.is_read ? '' : ' unread');
+    div.innerHTML = '<div class="notif-title">' + escHtml(n.title) + '</div><div class="notif-body">' + escHtml(n.body) + '</div><div class="notif-meta"><span>' + fmtTime(n.created_at) + '</span>' + (n.channel_slug ? '<span style="color:var(--accent);font-size:11px">#' + n.channel_slug + '</span>' : '') + '</div>';
+    div.onclick = function() {
+      if (n.channel_slug) window.location.href = urlWithTag('/channel/' + n.channel_slug + '/');
+      markNotifRead(n.id);
+    };
+    list.appendChild(div);
+  });
+  if (footer) {
+    if (filtered.length > 5) {
+      footer.style.display = '';
+      var btn = document.getElementById('notifToggleBtn');
+      if (btn) btn.innerHTML = showAll ? '<i class="ti ti-chevron-up"></i> Show Less' : '<i class="ti ti-eye"></i> View All (' + (filtered.length - 5) + ' more)';
+    } else {
+      footer.style.display = 'none';
+    }
+  }
+}
+function switchNotifTab(tab) {
+  _notifTab = tab;
+  _notifShowAll = false;
+  document.querySelectorAll('[data-notif-tab]').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.notifTab === tab);
+  });
+  renderNotifList();
+}
+function toggleNotifShowAll() {
+  _notifShowAll = !_notifShowAll;
+  renderNotifList();
+}
+function clearAllNotifications() {
+  if (!confirm('Are you sure you want to clear all notifications?')) return;
+  fetch('/notifications/clear/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    if (d && d.success) {
+      _notifData = [];
+      renderNotifList();
+      updateNotifBadge(false);
+      showToast('Notifications cleared', 'ti-bell-off', 'info');
+    }
+  });
+}
+function markNotifRead(id) {
+  fetch('/notifications/mark-read/', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN }, body: JSON.stringify({ notification_id: id }) });
+}
+
+/* ═══════════════════════════════════════
+   ONLINE INDICATORS
+   ═══════════════════════════════════════ */
+function updateOnlineIndicators() {
+  // Online indicators removed from Channel Info member list (WhatsApp-style)
+}
+
+</script>
+</body>
+</html>

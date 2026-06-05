@@ -1,0 +1,428 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign In — HanuAI Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --font: 'Inter', -apple-system, sans-serif;
+  --radius: 24px;
+  --radius-sm: 14px;
+  --radius-xs: 10px;
+}
+
+/* ===== DARK NAVY + TEAL THEME ===== */
+:root, [data-theme="dark"] {
+  --bg: #06111F;
+  --bg-gradient-start: #06111F;
+  --bg-gradient-end: #020B16;
+  --surface: #082033;
+  --text: #F8FAFC;
+  --text-secondary: #9FB6C9;
+  --text-muted: #6F879A;
+  --border: rgba(0, 229, 255, 0.18);
+  --accent: #00E5FF;
+  --accent-hover: #00B8D9;
+  --accent-light: rgba(0, 229, 255, 0.12);
+  --accent-glow: rgba(0, 229, 255, 0.15);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== LIGHT TEAL THEME ===== */
+[data-theme="light"] {
+  --bg: #EFF4F8;
+  --bg-gradient-start: #EFF4F8;
+  --bg-gradient-end: #E2EAF0;
+  --surface: #FFFFFF;
+  --text: #0F1A2E;
+  --text-secondary: #4A6A7A;
+  --text-muted: #8FA8B8;
+  --border: rgba(0, 140, 149, 0.18);
+  --accent: #008C95;
+  --accent-hover: #006D8F;
+  --accent-light: rgba(0, 140, 149, 0.10);
+  --accent-glow: rgba(0, 140, 149, 0.12);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.10);
+  --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+body {
+  font-family: var(--font);
+  background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s, color 0.3s;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  top: -300px; right: -300px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+body::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  bottom: -200px; left: -200px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 22px;
+  box-shadow: var(--shadow);
+  transition: all 0.25s;
+  z-index: 10;
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); transform: rotate(15deg); box-shadow: var(--shadow-lg); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 48px 44px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--shadow-card);
+  transition: background 0.3s, box-shadow 0.3s;
+  position: relative;
+  z-index: 1;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.logo-box {
+  width: 64px;
+  height: 64px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+.logo-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.logo-text .brand-name {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+.logo-text .brand-tagline {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+}
+
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 6px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 36px;
+  font-weight: 400;
+}
+
+.form-group { margin-bottom: 22px; }
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+}
+.input-wrap {
+  position: relative;
+}
+.input-wrap i.input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 20px;
+  pointer-events: none;
+  transition: color 0.2s;
+  z-index: 2;
+}
+.input-wrap input {
+  width: 100%;
+  padding: 14px 16px 14px 48px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: var(--font);
+  color: var(--text);
+  outline: none;
+  transition: all 0.2s;
+  box-shadow: var(--shadow-sm);
+}
+.input-wrap input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-glow), var(--shadow);
+}
+.input-wrap input:focus + i.input-icon,
+.input-wrap input:focus ~ i.input-icon { color: var(--accent); }
+.input-wrap input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+.pw-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px; height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 20px;
+  transition: all 0.15s;
+  z-index: 2;
+}
+.pw-toggle:hover { color: var(--accent); background: var(--accent-light); }
+
+.btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.25s;
+  margin-top: 10px;
+  box-shadow: 0 4px 16px rgba(0, 229, 255, 0.3);
+  letter-spacing: 0.3px;
+}
+.btn:hover { 
+  background: var(--accent-hover); 
+  transform: translateY(-2px); 
+  box-shadow: 0 6px 24px rgba(0, 229, 255, 0.4); 
+}
+.btn:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(0, 229, 255, 0.3); }
+
+.error-msg {
+  background: rgba(239, 68, 68, 0.12);
+  color: #EF4444;
+  padding: 14px 18px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+.error-msg i { font-size: 20px; }
+
+.footer-text {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 32px;
+  font-weight: 400;
+}
+.footer-text strong { 
+  color: var(--accent); 
+  font-weight: 600;
+  cursor: default;
+}
+
+.credits {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-weight: 500;
+}
+.credits span { 
+  cursor: default;
+  padding: 4px 10px;
+  background: var(--bg);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 36px 24px;
+    border-radius: 20px;
+  }
+  .logo-box { width: 56px; height: 56px; }
+  .logo-img { width: 42px; height: 42px; }
+  .logo-text .brand-name { font-size: 22px; }
+  h2 { font-size: 22px; }
+  .subtitle { font-size: 14px; margin-bottom: 28px; }
+  .theme-toggle { width: 42px; height: 42px; top: 12px; right: 12px; }
+}
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">
+  <i class="ti ti-sun" id="themeIcon"></i>
+</button>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-box">
+      <img src="{% static 'images/HanuAi-logo.webp' %}" alt="HanuAI Connect Logo" class="logo-img" />
+    </div>
+    <div class="logo-text">
+      <span class="brand-name">HanuAI Connect</span>
+      <span class="brand-tagline">Team Collaboration Platform</span>
+    </div>
+  </div>
+  <h2>Welcome back!</h2>
+  <p class="subtitle">Sign in to your workspace</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="error-msg"><i class="ti ti-alert-circle"></i> {{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="POST" action="{% url 'login' %}">
+    <input type="hidden" name="_st" id="loginSt" value="" />
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Username</label>
+      <div class="input-wrap">
+        <i class="ti ti-user input-icon"></i>
+        <input type="text" name="username" required placeholder="Enter your username" autocomplete="username" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <i class="ti ti-lock input-icon"></i>
+        <input type="password" name="password" id="pwInput" required placeholder="Enter your password" autocomplete="current-password" />
+        <button type="button" class="pw-toggle" onclick="togglePw()" title="Show password">
+          <i class="ti ti-eye" id="pwEye"></i>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn">Sign In</button>
+  </form>
+
+  <p class="footer-text">
+    Don't have an account? <strong>Contact Admin</strong>
+  </p>
+  <div class="credits">
+    <span>Team v1.0</span>
+    <span>Internal Use</span>
+  </div>
+</div>
+
+<script>
+var params = new URLSearchParams(window.location.search);
+var SESSION_TAG = params.get('_st') || '';
+if (SESSION_TAG) document.getElementById('loginSt').value = SESSION_TAG;
+
+var darkMode = localStorage.getItem('tc_theme') === 'dark';
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  document.getElementById('themeIcon').className = darkMode ? 'ti ti-moon' : 'ti ti-sun';
+}
+function toggleTheme() {
+  darkMode = !darkMode;
+  localStorage.setItem('tc_theme', darkMode ? 'dark' : 'light');
+  applyTheme();
+}
+
+applyTheme();
+
+function togglePw() {
+  var inp = document.getElementById('pwInput');
+  var eye = document.getElementById('pwEye');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    eye.className = 'ti ti-eye-off';
+  } else {
+    inp.type = 'password';
+    eye.className = 'ti ti-eye';
+  }
+}
+
+</script>
+</body>
+</html>
